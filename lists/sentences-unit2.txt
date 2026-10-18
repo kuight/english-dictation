@@ -1,0 +1,18 @@
+#@title: Unit 2 句子
+#@type: sentence
+#@count: 5
+#@repeat: 2
+#@gap: 2500
+#
+# 句子库：一行一句，格式  英文句子|中文翻译
+# 类型设成 sentence 后，默认每句读 2 遍、间隔 2.5 秒（可以自己改上面的数字）
+We applied for a visa three weeks before the flight.|我们出发前三周就申请了签证。
+The castle on the hill is the oldest building in the town.|山上的城堡是这个镇上最古老的建筑。
+We rented a flat near the station to save money.|为了省钱，我们在车站附近租了一套公寓。
+We packed our bags the night before the trip and set off at dawn.|我们在出发前一晚收拾好行李，天一亮就出发了。
+The view from the top of the mountain was absolutely amazing.|从山顶看下去的景色简直令人惊叹。
+She made a careful arrangement for our accommodation in Cusco.|她为我们在库斯科的住宿做了细致的安排。
+The ancient empire built paths that connected the whole country.|这个古帝国修建了连接全国的道路。
+Our destination was Machu Picchu, and the hike took us four days.|我们的目的地是马丘比丘，徒步花了我们四天时间。
+The guide took control of the group and told us to stay on the path.|导游接管了队伍，让我们留在小路上。
+I admire the architects who designed these buildings without modern machines.|我钦佩那些在没有现代机械的情况下设计出这些建筑的设计师。

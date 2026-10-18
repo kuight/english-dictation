@@ -1,0 +1,17 @@
+# 运行时进度（各设备/各库的抽词记录），不入库
+state/
+
+# 本地打包与临时文件
+*.zip
+*.tmp
+_*.mjs
+_*.txt
+_*.ps1
+
+# 浏览器调试目录
+edgeprof*/
+
+# 系统杂项
+Thumbs.db
+desktop.ini
+.DS_Store

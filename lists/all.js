@@ -1,0 +1,27 @@
+﻿// 本文件由 build-lists.ps1 自动生成，请不要手改。
+// 源数据在 lists\*.txt，改完双击「网页版-打开.cmd」或「工具-刷新网页词库.cmd」重新生成。
+// 生成时间：2026-10-14 23:18:56
+window.VOCAB_LISTS = [
+  {
+    id: "sentences-unit2",
+    title: "Unit 2 句子",
+    type: "sentence",
+    count: 5, repeat: 2, gap: 2500,
+    items: [["We applied for a visa three weeks before the flight.","","我们出发前三周就申请了签证。"],["The castle on the hill is the oldest building in the town.","","山上的城堡是这个镇上最古老的建筑。"],["We rented a flat near the station to save money.","","为了省钱，我们在车站附近租了一套公寓。"],["We packed our bags the night before the trip and set off at dawn.","","我们在出发前一晚收拾好行李，天一亮就出发了。"],["The view from the top of the mountain was absolutely amazing.","","从山顶看下去的景色简直令人惊叹。"],["She made a careful arrangement for our accommodation in Cusco.","","她为我们在库斯科的住宿做了细致的安排。"],["The ancient empire built paths that connected the whole country.","","这个古帝国修建了连接全国的道路。"],["Our destination was Machu Picchu, and the hike took us four days.","","我们的目的地是马丘比丘，徒步花了我们四天时间。"],["The guide took control of the group and told us to stay on the path.","","导游接管了队伍，让我们留在小路上。"],["I admire the architects who designed these buildings without modern machines.","","我钦佩那些在没有现代机械的情况下设计出这些建筑的设计师。"]]
+  },
+  {
+    id: "unit2",
+    title: "Unit 2 词汇",
+    type: "word",
+    count: 10, repeat: 3, gap: 1500,
+    items: [["castle","n.","城堡；堡垒"],["apply","vi.&vt.","申请；请求 vt.应用；涂（油漆、乳剂）"],["apply for","phr.","申请"],["visa","n.","签证"],["rent","vt.","租用；出租 vi.租用；租金为 n.租金"],["pack","vi.&vt.","收拾（行李） vt.包装 n.（商品的）纸袋；纸袋；大包"],["amazing","adj.","令人惊奇的；令人惊喜的"],["amazed","adj.","惊奇的；惊喜的"],["arrangement","n.","安排；筹备"],["extremely","adv.","极其；非常"],["source","n.","来源；出处"],["narrow","adj.","狭窄的 vi.&vt.（使）变窄"],["flat","adj.","平坦的；扁平的 n.公寓；单元房"],["powerful","adj.","强有力的；有权势的；有影响力的"],["empire","n.","帝国"],["emperor","n.","皇帝"],["site","n.","地点；位置；现场"],["take control of","phr.","控制；接管"],["official","adj.","官方的；正式的；公务的 n.官员；要员"],["recognise","vt.","辨别出；承认；认可"],["type","n.","类型；种类 vi.&vt.打字"],["flight","n.","空中航行；航班；航程"],["accommodation","n.","住处；停留处；膳宿"],["unique","adj.","唯一的；独特的；特有的"],["path","n.","小路；路线；道路"],["destination","n.","目的地；终点"],["other than","phr.","除……以外"],["admire","vt.","钦佩；赞赏"],["architecture","n.","建筑设计；建筑学"],["architect","n.","建筑设计师"],["brochure","n.","资料（或广告）手册"],["package","n.","包裹；包装盒 vt.将……包装好"],["package tour","phr.","包价旅游"],["contact","vt.","联络；联系 n.联系；接触"],["civilisation","n.","文明；文明世界"],["make up","phr.","构成；形成"],["soldier","n.","士兵；军人"],["transport","n.","交通运输系统 vt.运输；运送"],["hike","vi.","徒步旅行 vt.去……远足 n.远足；徒步旅行"],["economy","n.","经济；节约"],["economic","adj.","经济（上）的；经济学的"],["credit","n.","借款；信用；称赞；学分"],["credit card","phr.","信用卡"],["detail","n.","细节；详情；细微之处"],["check in","phr.","（在旅馆、机场等）登记"],["check out","phr.","结账离开（旅馆等）"],["request","n.","（正式或礼貌的）要求；请求 vt.（正式或礼貌地）要求；请求"],["view","n.","视野；景色；看法"],["sight","n.","景象；视野；视力"],["statue","n.","雕塑；雕像"],["BCE","abbr.","公元前"],["tomb","n.","坟墓"],["unearth","vt.","挖掘；发掘"],["comment","n.","议论；评论 vi.&vt.发表意见；评论"]]
+  },
+  {
+    id: "wrong",
+    title: "错词本",
+    type: "word",
+    count: 10, repeat: 3, gap: 1500,
+    items: []
+  }
+];
+

@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d9488">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>听写器</title>
+<style>
+  :root{--fg:#1b1f24;--dim:#6b7280;--line:#e5e7eb;--accent:#0d9488;--warn:#b45309;--mag:#a21caf;--bg:#fff}
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{font-family:system-ui,"Segoe UI","Microsoft YaHei",sans-serif;color:var(--fg);background:var(--bg);
+       max-width:880px;margin:0 auto;padding:30px 20px 80px;line-height:1.6;overflow-x:hidden}
+  h1{font-size:22px;margin:0 0 4px}
+  p.sub{color:var(--dim);margin:0 0 8px;font-size:14px}
+  .source{font-size:13px;color:var(--accent);margin:0 0 18px}
+  .panel{padding:16px;border:1px solid var(--line);border-radius:12px;margin-bottom:16px}
+  .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+  .row+.row{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
+  label{font-size:14px;color:var(--dim)}
+  input[type=number]{width:62px;padding:6px 8px;border:1px solid var(--line);border-radius:8px}
+  select{padding:6px 8px;border:1px solid var(--line);border-radius:8px;max-width:280px}
+  button{padding:9px 16px;border:0;border-radius:9px;background:var(--accent);color:#fff;
+         font-size:15px;cursor:pointer;touch-action:manipulation}
+  button.ghost{background:#fff;color:var(--fg);border:1px solid var(--line)}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  .pool{font-size:13px;color:var(--dim);margin-top:10px}
+  .pool b{color:var(--accent)}
+  .stage{margin-top:8px;padding:26px 20px;border:1px dashed var(--line);border-radius:12px;
+         min-height:150px;display:flex;flex-direction:column;justify-content:center;text-align:center}
+  .stage .num{font-size:13px;color:var(--dim)}
+  .stage .cur{font-size:34px;font-weight:600;margin:10px 0;letter-spacing:.5px}
+  .stage .cur.long{font-size:20px;line-height:1.45}
+  .stage .cur.paused{color:var(--warn)}
+  .stage .cn{font-size:15px;color:var(--dim);margin-top:6px}
+  ol#list{margin:24px 0 0;padding-left:24px}
+  ol#list li{padding:5px 0;border-bottom:1px solid var(--line);font-size:15px;cursor:pointer}
+  ol#list li.blur{filter:blur(6px)}
+  ol#list .pos{color:var(--dim);font-size:13px;margin-left:6px}
+  ol#list .cn{color:var(--dim);margin-left:8px}
+  ol#list .tag{font-size:12px;color:var(--mag);margin-left:8px}
+  .hint{font-size:13px;color:var(--dim);margin-top:16px}
+  #exportbox,#helpbox{margin-top:16px;padding:14px;border:1px solid var(--line);border-radius:12px}
+  textarea{width:100%;font-family:Consolas,Menlo,monospace;font-size:13px;padding:10px;
+           border:1px solid var(--line);border-radius:8px;resize:vertical}
+  .btnlike{display:inline-block;padding:9px 16px;border:1px solid var(--line);border-radius:9px;
+           color:var(--fg);text-decoration:none;font-size:15px}
+  code{background:#f3f4f6;padding:1px 5px;border-radius:5px;font-size:13px}
+
+  /* 手机竖屏：按钮更大、字号更大，方便站着听写 */
+  @media (max-width:640px){
+    body{padding:16px 12px 60px}
+    h1{font-size:20px}
+    .panel{padding:12px}
+    .row{gap:8px}
+    .row>label{flex:1 1 100%}
+    label{font-size:15px}
+    select{width:100%;max-width:100%;padding:10px 8px;font-size:16px}
+    input[type=number]{flex:0 0 auto;width:76px;padding:10px 8px;font-size:16px}
+    button{padding:13px 16px;font-size:16px;border-radius:11px;flex:1 1 auto}
+    .btnlike{padding:13px 16px;font-size:16px}
+    #toggle,#export,#openlists{flex:1 1 100%;width:100%;margin-top:8px}
+    .stage{min-height:130px;padding:22px 12px}
+    .stage .cur{font-size:26px}
+    .stage .cur.long{font-size:17px}
+    ol#list{padding-left:20px;max-height:46vh;overflow:auto;-webkit-overflow-scrolling:touch}
+    ol#list li{padding:10px 0;font-size:16px}
+  }
+</style>
+</head>
+<body>
+<h1>听写器</h1>
+<p class="sub">单词、单元、句子都在 <code>lists\</code> 里。抽过的不会再出现，整个词池抽完才自动重开一轮。</p>
+<p class="source" id="source">正在检测运行方式…</p>
+
+<div class="panel">
+  <div class="row">
+    <label>词库 <select id="set"></select></label>
+    <label>模式 <select id="mode">
+      <option value="en">听英文 · 写英文</option>
+      <option value="zh">听中文 · 写英文</option>
+      <option value="mix">英中混合</option>
+    </select></label>
+    <button id="refresh" class="ghost">刷新词库</button>
+  </div>
+  <div class="row">
+    <label>题量 <input type="number" id="count" min="1" max="999"></label>
+    <label>每遍 <input type="number" id="repeat" min="1" max="9"></label>
+    <label>间隔(秒) <input type="number" id="gap" min="0.3" max="12" step="0.1"></label>
+    <label>语速 <input type="number" id="rate" value="0.85" min="0.4" max="1.4" step="0.05"></label>
+    <label>语音 <select id="voice"></select></label>
+  </div>
+  <div class="row">
+    <label><input type="checkbox" id="bag" checked> 抽过不再出现</label>
+    <label><input type="checkbox" id="split"> 错词按词库分文件</label>
+  </div>
+  <div class="row">
+    <button id="start">开始听写</button>
+    <button id="pause" class="ghost" disabled>暂停</button>
+    <button id="stop" class="ghost" disabled>停止</button>
+    <button id="mark" class="ghost" disabled>记入错词本</button>
+    <button id="resetpool" class="ghost">重置本词库词池</button>
+  </div>
+  <div class="pool" id="pool">词池：—</div>
+</div>
+
+<div class="stage">
+  <div class="num" id="num">正在读取词库…</div>
+  <div class="cur" id="cur">—</div>
+  <div class="cn" id="cn"></div>
+</div>
+
+<button id="toggle" class="ghost" style="margin-top:16px">显示 / 遮挡 答案列表</button>
+<button id="export" class="ghost">导出错词本</button>
+<button id="openlists" class="ghost">这词库怎么加？</button>
+
+<div id="exportbox" style="display:none">
+  <textarea id="wrongtext" rows="9" spellcheck="false"></textarea>
+  <div class="row" style="margin-top:10px">
+    <a id="download" class="btnlike" download="wrong.txt" href="#">下载 wrong.txt</a>
+    <button id="clearwrong" class="ghost">清空网页记的错词</button>
+  </div>
+  <p class="hint" id="exportnote">把上面的内容保存成 <code>lists\wrong.txt</code>，网页版和命令行版就共用同一份错词本了。</p>
+</div>
+
+<div id="helpbox" style="display:none;padding:14px;border:1px solid var(--line);border-radius:12px">
+  <b>新增词库 = 往 <code>lists\</code> 目录丢一个 txt 文件</b>，格式一行一条：<code>英文|词性|中文</code>（两段也行：<code>英文|中文</code>）。
+  文件开头可以写设置：<br>
+  <code>#@title: Unit 3 词汇</code>　
+  <code>#@type: word</code>（填 sentence 就是句子库）<br>
+  <code>#@count: 10</code>（默认题量）　
+  <code>#@repeat: 3</code>（默认遍数）　
+  <code>#@gap: 1500</code>（间隔毫秒）<br>
+  加好后点上面的「刷新词库」，下拉框里就能选了。
+</div>
+
+<ol id="list"></ol>
+<p class="hint">听写途中：<b>空格</b>=暂停/继续　<b>W</b>=记入错词本　<b>Q</b>=停止。
+「停止」只中断本轮，抽词进度不会清掉。答案列表默认糊着，写完点按钮揭开，或点某一行单独显示。</p>
+
+<script src="lists/all.js" charset="utf-8"></script>
+<script>
+const API = /^https?:$/.test(location.protocol);   // 走局域网服务时用 API，直接开文件时用 all.js
+let LISTS = [];
+
+const $ = function (sel) { return document.querySelector(sel); };
+const USED_PREFIX = 'dictation-used-v1::';
+const WRONG_KEY = 'dictation-wrong-v1';
+
+let running = false;
+let paused = false;
+let hideAll = true;
+let queue = [];
+let curIndex = 0;
+let memoryUsed = {};
+let memoryWrong = [];
+
+/* ---------------- 词库加载 ---------------- */
+
+async function loadLists() {
+  if (API) {
+    const r = await fetch('/api/lists', { cache: 'no-store' });
+    const j = await r.json();
+    LISTS = j.lists || [];
+    $('#source').textContent = '局域网模式：词库实时读自服务端，错词直接写回 lists\\ 里的文件（共 ' + LISTS.length + ' 个词库）';
+  } else {
+    LISTS = Array.isArray(window.VOCAB_LISTS) ? window.VOCAB_LISTS : [];
+    $('#source').textContent = '本地文件模式：词库来自 lists\\all.js，错词先存浏览器里（可导出）';
+  }
+}
+
+function listById(id) {
+  for (let i = 0; i < LISTS.length; i++) { if (LISTS[i].id === id) { return LISTS[i]; } }
+  return null;
+}
+
+function isWrongList(l) { return !!l && (l.id === 'wrong' || l.id.indexOf('wrong-') === 0); }
+function typeLabel(type) { return type === 'sentence' ? '句子' : '单词'; }
+function toItem(row) { return { text: row[0], pos: row[1] || '', cn: row[2] || '' }; }
+
+/* ---------------- 本地存储（文件模式的错词 / 各库词池） ---------------- */
+
+function readStore(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) { return fallback; }
+    const v = JSON.parse(raw);
+    return v == null ? fallback : v;
+  } catch (e) { return fallback; }
+}
+function writeStore(key, value) {
+  try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { }
+}
+function usedOf(id) {
+  const v = readStore(USED_PREFIX + id, null);
+  return v || memoryUsed[id] || [];
+}
+function setUsed(id, arr) {
+  memoryUsed[id] = arr.slice();
+  writeStore(USED_PREFIX + id, arr);
+}
+function wrongLocal() {
+  const v = readStore(WRONG_KEY, null);
+  return Array.isArray(v) ? v.map(toItem) : memoryWrong.slice();
+}
+function setWrongLocal(items) {
+  memoryWrong = items.slice();
+  writeStore(WRONG_KEY, items.map(function (w) { return [w.text, w.pos, w.cn]; }));
+}
+
+/* ---------------- 错词本内容 ---------------- */
+
+// 文件模式：把 lists\wrong.txt 和网页记的合起来；局域网模式：错词文件本身就是词库
+function wrongItems() {
+  if (API) {
+    const l = listById('wrong');
+    return l ? l.items.map(toItem) : [];
+  }
+  const seen = {};
+  const out = [];
+  const fileList = listById('wrong');
+  (fileList ? fileList.items.map(toItem) : []).forEach(function (w) {
+    if (!seen[w.text]) { seen[w.text] = 1; out.push({ text: w.text, pos: w.pos, cn: w.cn, fromFile: true }); }
+  });
+  wrongLocal().forEach(function (w) {
+    if (!seen[w.text]) { seen[w.text] = 1; out.push({ text: w.text, pos: w.pos, cn: w.cn, fromWeb: true }); }
+    else { for (let i = 0; i < out.length; i++) { if (out[i].text === w.text) { out[i].fromWeb = true; } } }
+  });
+  return out;
+}
+
+function currentList() { return listById($('#set').value); }
+
+function currentItems() {
+  const l = currentList();
+  if (!l) { return []; }
+  if (l.id === 'wrong' && !API) { return wrongItems(); }
+  return l.items.map(toItem);
+}
+
+/* ---------------- 词池 ---------------- */
+
+function updatePool(extra) {
+  const l = currentList();
+  if (!l) { return; }
+  const total = currentItems().length;
+  const used = Math.min(total, usedOf(l.id).length);
+  const left = Math.max(0, total - used);
+  let text;
+  if (isWrongList(l)) {
+    text = '词库「' + l.title + '」：共 ' + total + ' 条（错词本整本刷，不记进度）';
+  } else {
+    text = '词库「' + l.title + '」：已抽 ' + used + ' / ' + total + '，剩余 <b>' + left + '</b> 条';
+    if (left === 0 && total > 0) { text += '（下一轮自动重开）'; }
+  }
+  if (extra) { text += ' · ' + extra; }
+  $('#pool').innerHTML = text;
+}
+
+function drawItems(count, bagOn) {
+  const l = currentList();
+  const all = currentItems();
+  if (!l) { return { picked: [], note: '' }; }
+  if (!bagOn || isWrongList(l)) {
+    const shuffled = all.slice().sort(function () { return Math.random() - 0.5; });
+    return {
+      picked: shuffled.slice(0, Math.min(count, all.length)),
+      note: isWrongList(l) ? '错词本整本轮着刷，不记进度' : '纯随机模式'
+    };
+  }
+  const used = usedOf(l.id);
+  let remaining = all.filter(function (w) { return used.indexOf(w.text) < 0; });
+  let note = '';
+  if (remaining.length === 0) {
+    setUsed(l.id, []);
+    remaining = all.slice();
+    note = '词池已抽完，自动开始新一轮';
+  }
+  const take = Math.min(count, remaining.length);
+  if (take < count) { note = '词池只剩 ' + take + ' 条，本轮全抽完'; }
+  const picked = remaining.sort(function () { return Math.random() - 0.5; }).slice(0, take);
+  setUsed(l.id, used.concat(picked.map(function (w) { return w.text; })));
+  return { picked: picked, note: note };
+}
+
+/* ---------------- 语音 ---------------- */
+
+function voicePool() {
+  return speechSynthesis.getVoices().filter(function (v) { return /^(en|zh)/i.test(v.lang); });
+}
+function fillVoices() {
+  const sel = $('#voice');
+  const cur = sel.value;
+  const vs = voicePool();
+  sel.innerHTML = '';
+  if (!vs.length) {
+    const o = document.createElement('option');
+    o.value = ''; o.textContent = '（未检测到语音）';
+    sel.appendChild(o);
+    return;
+  }
+  vs.forEach(function (v) {
+    const o = document.createElement('option');
+    o.value = v.name; o.textContent = v.name + ' — ' + v.lang;
+    sel.appendChild(o);
+  });
+  const keep = vs.some(function (v) { return v.name === cur; }) ? cur : null;
+  const prefer = vs.find(function (v) { return /zira|aria|jenny|natural|google us english/i.test(v.name); });
+  sel.value = keep || (prefer ? prefer.name : vs[0].name);
+}
+speechSynthesis.onvoiceschanged = function () { fillVoices(); refreshHint(); };
+
+function say(text, lang) {
+  return new Promise(function (resolve) {
+    const u = new SpeechSynthesisUtterance(text);
+    const name = $('#voice').value;
+    const all = speechSynthesis.getVoices();
+    const v = name ? all.find(function (x) { return x.name === name; }) : null;
+    // 读中文时优先挑中文音色，避免用英文音色念中文（很难听）
+    const zhVoice = all.find(function (x) { return /^zh/i.test(x.lang); });
+    if (lang === 'zh-CN' && zhVoice) { u.voice = zhVoice; }
+    else if (v) { u.voice = v; }
+    u.lang = lang || ((u.voice && u.voice.lang) || 'en-US');
+    u.rate = parseFloat($('#rate').value) || 0.85;
+    let done = false;
+    let deadline = Date.now() + 12000;
+    const finish = function () {
+      if (done) { return; }
+      done = true;
+      clearInterval(ticker);
+      resolve();
+    };
+    const ticker = setInterval(function () {
+      if (paused) { deadline = Date.now() + 12000; return; }
+      if (Date.now() > deadline) { finish(); }
+    }, 250);
+    u.onend = finish;
+    u.onerror = finish;
+    speechSynthesis.speak(u);
+  });
+}
+
+function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+async function wait(ms) {
+  let left = ms;
+  while (left > 0) { await sleep(80); if (!paused) { left -= 80; } }
+}
+async function waitWhilePaused() { while (paused) { await sleep(120); } }
+
+/* ---------------- 列表 / 舞台 ---------------- */
+
+function renderList(items, withTags) {
+  const ol = $('#list');
+  ol.innerHTML = '';
+  items.forEach(function (w) {
+    const li = document.createElement('li');
+    if (hideAll) { li.classList.add('blur'); }
+    const b = document.createElement('b'); b.textContent = w.text;
+    const pos = document.createElement('span'); pos.className = 'pos'; pos.textContent = w.pos;
+    const cn = document.createElement('span'); cn.className = 'cn'; cn.textContent = w.cn;
+    li.appendChild(b); li.appendChild(pos); li.appendChild(cn);
+    if (withTags && w.fromWeb && !w.fromFile) {
+      const tag = document.createElement('span'); tag.className = 'tag'; tag.textContent = '（网页记的）';
+      li.appendChild(tag);
+    }
+    li.onclick = function () { li.classList.toggle('blur'); };
+    ol.appendChild(li);
+  });
+}
+
+function setStageCur(text, isLong) {
+  const el = $('#cur');
+  el.textContent = text;
+  el.classList.toggle('long', !!isLong);
+}
+
+function refreshHint() {
+  if (running) { return; }
+  const l = currentList();
+  const n = currentItems().length;
+  if (!voicePool().length) {
+    $('#num').textContent = '正在加载语音…若一直没声音，请用 Edge / Chrome / Safari 打开';
+    return;
+  }
+  $('#num').textContent = '准备就绪 · ' + (l ? l.title : '') + ' 共 ' + n + ' 条';
+}
+
+/* ---------------- 暂停 / 停止 ---------------- */
+
+function setPaused(v) {
+  if (!running) { return; }
+  paused = v;
+  $('#pause').textContent = v ? '继续' : '暂停';
+  $('#cur').classList.toggle('paused', v);
+  if (v) {
+    try { speechSynthesis.pause(); } catch (e) { }
+    $('#num').textContent = '已暂停 · 第 ' + curIndex + ' / ' + queue.length + ' 条';
+  } else {
+    try { speechSynthesis.resume(); } catch (e) { }
+    $('#num').textContent = '继续 · 第 ' + curIndex + ' / ' + queue.length + ' 条';
+  }
+}
+
+function finishRun(msg) {
+  running = false;
+  paused = false;
+  $('#start').disabled = false;
+  $('#pause').disabled = true;
+  $('#stop').disabled = true;
+  $('#mark').disabled = true;
+  $('#pause').textContent = '暂停';
+  $('#cur').classList.remove('paused');
+  if (msg) { $('#num').textContent = msg; }
+}
+
+/* ---------------- 记错词 ---------------- */
+
+async function markCurrent() {
+  if (!running || !queue.length) { return; }
+  const item = queue[Math.min(curIndex, queue.length) - 1];
+  if (!item) { return; }
+  const l = currentList();
+
+  if (API) {
+    try {
+      const r = await fetch('/api/wrong', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          listId: l ? l.id : '',
+          text: item.text, pos: item.pos, cn: item.cn,
+          split: $('#split').checked
+        })
+      });
+      const j = await r.json();
+      $('#cn').textContent = (j.message || '') + (j.file ? '　→　lists\\' + j.file + '（' + j.count + ' 条）' : '');
+      await loadLists();
+      rebuildSetOptions($('#set').value);
+      updatePool();
+    } catch (e) {
+      $('#cn').textContent = '写入服务端失败：' + (e && e.message ? e.message : e);
+    }
+    return;
+  }
+
+  const merged = wrongItems();
+  if (merged.some(function (w) { return w.text === item.text; })) {
+    $('#cn').textContent = '错词本里已经有：' + item.text;
+    return;
+  }
+  const loc = wrongLocal();
+  loc.push({ text: item.text, pos: item.pos, cn: item.cn });
+  setWrongLocal(loc);
+  $('#cn').textContent = '已记入错词本：' + item.text;
+  if (isWrongList(l)) { renderList(currentItems(), true); updatePool('已记入 1 条'); }
+}
+
+function wrongFileText() {
+  const lines = [
+    '#@title: 错词本',
+    '#@type: word',
+    '#@count: 10',
+    '#@repeat: 3',
+    '#@gap: 1500',
+    '#',
+    '# 这个文件不用手写：命令行版听写时按【W】记进来，网页版点「导出错词本」贴回来。',
+    '# 也可以手动加行，格式：单词|词性|中文',
+    ''
+  ];
+  wrongItems().forEach(function (w) {
+    lines.push(w.pos ? (w.text + '|' + w.pos + '|' + w.cn) : (w.text + '|' + w.cn));
+  });
+  return lines.join('\r\n') + '\r\n';
+}
+
+function refreshExport() {
+  const text = wrongFileText();
+  $('#wrongtext').value = text;
+  try {
+    const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+    if ($('#download').dataset.url) { URL.revokeObjectURL($('#download').dataset.url); }
+    const url = URL.createObjectURL(blob);
+    $('#download').dataset.url = url;
+    $('#download').href = url;
+  } catch (e) { }
+}
+
+/* ---------------- 主流程 ---------------- */
+
+async function run() {
+  if (running) { return; }
+  const l = currentList();
+  if (!l) { $('#num').textContent = '没有可用词库'; return; }
+  const all = currentItems();
+  if (!all.length) {
+    $('#num').textContent = isWrongList(l)
+      ? '这个错词本是空的：听写时按 W 记几个进来'
+      : ('「' + l.title + '」是空的，往 lists\\' + l.id + '.txt 里加几条吧');
+    return;
+  }
+  const count = Math.max(1, parseInt($('#count').value, 10) || 10);
+  const repeat = Math.max(1, parseInt($('#repeat').value, 10) || 3);
+  const gap = Math.max(300, (parseFloat($('#gap').value) || 1.5) * 1000);
+  const mode = $('#mode').value;
+
+  const draw = drawItems(Math.min(count, all.length), $('#bag').checked);
+  queue = draw.picked;
+  if (!queue.length) { $('#num').textContent = '抽不出题，检查一下词库'; return; }
+  renderList(queue, false);
+  updatePool(draw.note);
+
+  running = true;
+  paused = false;
+  hideAll = true;
+  $('#start').disabled = true;
+  $('#pause').disabled = false;
+  $('#stop').disabled = false;
+  $('#mark').disabled = false;
+  $('#pause').textContent = '暂停';
+  $('#cur').textContent = '—';
+  $('#cn').textContent = draw.note || '';
+  const isLong = (l.type === 'sentence');
+  const modeLabel = mode === 'zh' ? '听中文·写英文' : (mode === 'mix' ? '英中混合' : '听英文·写英文');
+  $('#num').textContent = modeLabel + ' · 第 0 / ' + queue.length + ' 条';
+
+  for (let i = 0; i < queue.length; i++) {
+    if (!running) { break; }
+    curIndex = i + 1;
+    const it = queue[i];
+    $('#num').textContent = modeLabel + ' · 第 ' + curIndex + ' / ' + queue.length + ' 条';
+    setStageCur(mode === 'zh' ? (it.cn || it.text) : it.text, isLong || mode === 'zh');
+    for (let r = 0; r < repeat; r++) {
+      if (!running) { break; }
+      await waitWhilePaused();
+      if (!running) { break; }
+      await say(mode === 'zh' ? (it.cn || it.text) : it.text, mode === 'zh' ? 'zh-CN' : '');
+      await wait(gap);
+    }
+    if (mode === 'mix' && it.cn && running) {
+      await waitWhilePaused();
+      if (!running) { break; }
+      await say(it.cn, 'zh-CN');
+      await wait(900);
+    }
+    await wait(1200);
+  }
+
+  if (running) {
+    $('#num').textContent = '听写结束，共 ' + queue.length + ' 条';
+    setStageCur('✓', false);
+    finishRun(null);
+    updatePool('本轮已打完');
+  } else {
+    finishRun($('#num').textContent);
+  }
+}
+
+/* ---------------- 下拉框重建 / 切换 ---------------- */
+
+function rebuildSetOptions(keepId) {
+  const sel = $('#set');
+  const cur = keepId || sel.value;
+  sel.innerHTML = '';
+  LISTS.forEach(function (l) {
+    const o = document.createElement('option');
+    o.value = l.id;
+    o.textContent = l.title + '（' + typeLabel(l.type) + ' · ' + l.items.length + ' 条）';
+    sel.appendChild(o);
+  });
+  if (LISTS.some(function (l) { return l.id === cur; })) { sel.value = cur; }
+  else if (LISTS.length) { sel.value = LISTS[0].id; }
+}
+
+function applyListDefaults() {
+  const l = currentList();
+  if (!l) { return; }
+  $('#count').value = l.count;
+  $('#repeat').value = l.repeat;
+  $('#gap').value = (l.gap / 1000).toFixed(1);
+}
+
+function switchList(id) {
+  if (running) { running = false; try { speechSynthesis.cancel(); } catch (e) { } finishRun(null); }
+  const sel = $('#set');
+  if (id) { sel.value = id; }
+  const l = currentList();
+  if (!l) { return; }
+  applyListDefaults();
+  renderList(currentItems(), isWrongList(l));
+  updatePool('');
+  setStageCur('—', false);
+  $('#cn').textContent = '';
+  refreshHint();
+}
+
+/* ---------------- 事件 ---------------- */
+
+$('#start').onclick = function () {
+  // iOS/部分移动浏览器要求第一次发声必须由用户手势触发，这里先"预热"一次
+  try { speechSynthesis.speak(new SpeechSynthesisUtterance('')); } catch (e) { }
+  run();
+};
+
+$('#pause').onclick = function () { setPaused(!paused); };
+
+$('#stop').onclick = function () {
+  running = false;
+  paused = false;
+  try { speechSynthesis.cancel(); } catch (e) { }
+  finishRun('已停止（抽词进度保留，下次接着抽）');
+  updatePool('本轮已中断');
+};
+
+$('#mark').onclick = markCurrent;
+
+$('#resetpool').onclick = function () {
+  const l = currentList();
+  if (!l) { return; }
+  setUsed(l.id, []);
+  updatePool('已重置');
+  if (!running) { $('#num').textContent = '词池已重置，可以重新开始'; }
+};
+
+$('#toggle').onclick = function () {
+  hideAll = !hideAll;
+  [].forEach.call(document.querySelectorAll('#list li'), function (li) {
+    li.classList.toggle('blur', hideAll);
+  });
+};
+
+$('#export').onclick = function () {
+  const box = $('#exportbox');
+  const show = box.style.display === 'none';
+  box.style.display = show ? 'block' : 'none';
+  if (show) { refreshExport(); }
+};
+
+$('#openlists').onclick = function () {
+  const box = $('#helpbox');
+  box.style.display = box.style.display === 'none' ? 'block' : 'none';
+};
+
+$('#clearwrong').onclick = function () {
+  if (API) {
+    $('#cn').textContent = '局域网模式下错词直接写在 lists\\ 里的文件，用记事本编辑即可';
+    return;
+  }
+  setWrongLocal([]);
+  refreshExport();
+  if (isWrongList(currentList())) { renderList(currentItems(), true); }
+  updatePool('网页记的错词已清空（lists\\wrong.txt 里的还在）');
+};
+
+$('#refresh').onclick = async function () {
+  if (!API) { location.reload(); return; }
+  const keep = $('#set').value;
+  await loadLists();
+  rebuildSetOptions(keep);
+  renderList(currentItems(), isWrongList(currentList()));
+  updatePool('词库已刷新');
+};
+
+$('#set').onchange = function () { switchList(null); };
+
+$('#mode').onchange = function () {
+  const m = $('#mode').value;
+  const note = m === 'zh' ? '反向听写：听中文，你写英文' : (m === 'mix' ? '先读英文，再读中文' : '听英文，写英文');
+  if (!running) { $('#cn').textContent = note; }
+};
+
+document.addEventListener('keydown', function (e) {
+  const tag = (e.target && e.target.tagName) || '';
+  if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') { return; }
+  if (!running) { return; }
+  if (e.key === ' ' || e.code === 'Space') { e.preventDefault(); setPaused(!paused); }
+  else if (e.key === 'w' || e.key === 'W') { markCurrent(); }
+  else if (e.key === 'q' || e.key === 'Q') { $('#stop').click(); }
+});
+
+/* ---------------- 初始化 ---------------- */
+
+async function init() {
+  const box = $('#helpbox');
+  try {
+    await loadLists();
+  } catch (e) {
+    LISTS = [];
+  }
+  if (!LISTS.length) {
+    $('#num').textContent = API ? '服务端没读到词库' : '没读到词库索引';
+    $('#start').disabled = true;
+    box.style.display = 'block';
+    box.innerHTML = '<b>没读到词库</b><br>局域网模式：确认 lists\\ 里有 .txt 文件，然后点「刷新词库」；' +
+                    '本地文件模式：双击「网页版-打开.cmd」先生成 lists\\all.js。';
+    return;
+  }
+  rebuildSetOptions(listById('unit2') ? 'unit2' : LISTS[0].id);
+  switchList($('#set').value);
+  fillVoices();
+  $('#exportnote').textContent = API
+    ? '局域网模式下错词已经直接写进 lists\\ 里的文件了，这里只是给你看内容。'
+    : '把上面的内容保存成 lists\\wrong.txt，网页版和命令行版就共用同一份错词本了。';
+}
+
+init();
+window.addEventListener('load', function () { fillVoices(); refreshHint(); });
+</script>
+</body>
+</html>
