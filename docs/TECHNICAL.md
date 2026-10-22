@@ -161,3 +161,20 @@ lists/*.txt ──build-lists.ps1──▶ lists/all.js ──<script>──▶ 
 - [ ] 服务端可选 Token（环境变量 `DICTATION_TOKEN`），手机首次打开输一次
 - [ ] 单词发音对比：浏览器 `SpeechSynthesis` vs 真人音（如有本地音频）
 - [ ] 英式/美式拼写容差（recognise/recognize）记为同一词
+
+---
+
+## 附：高考 3500 词数据管线（2026-10 起）
+
+三步，零依赖，全部可重跑：
+
+```bash
+node tools/build-words.mjs     # data-src/gaokao3500.json → data/words.json + data/report.md
+node tools/extract-exam.mjs    # data-src/exam/*.html    → data/exam/*.json + data/report-exam.md
+node tools/build-bank.mjs      # 合表 + 真题词频重排      → data/bank.json + data/report-bank.md
+```
+
+- `data-src/` 是**下载缓存**（词表 680KB + 真题页），已在 .gitignore 里，不进仓库。
+- `data/bank.json` 是 M1 唯一的数据入口；`id` 用 `en:word` 内容派生，**重建词表不会冲掉记忆进度**。
+- 真题抓取：搜索走 `html.duckduckgo.com/html/?q=`（`searxng` 后端会挂）；全文页优先
+  `gaokao.eol.cn`（语文，官方解析）与 `edu.newdu.com`（分页 `_1.._N`，重复段落会自动去重）。
