@@ -1,0 +1,540 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>高考英语 · 考场动作训练（M1）</title>
+<style>
+:root{
+  --bg:#0b0b0d; --card:#15151a; --line:#26262e; --ink:#ececf1; --dim:#8b8b96;
+  --hi:#ffffff; --ok:#5ad19a; --no:#ff7a7a; --accent:#7aa2ff;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{
+  background:var(--bg);color:var(--ink);
+  font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  display:flex;flex-direction:column;min-height:100dvh;
+}
+header{
+  padding:14px 18px 10px;border-bottom:1px solid var(--line);
+  display:flex;flex-direction:column;gap:8px;position:sticky;top:0;background:var(--bg);z-index:5;
+}
+.hrow{display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--dim)}
+.hrow b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.stepper{display:inline-flex;align-items:center;gap:6px}
+.stepper button{
+  width:26px;height:26px;border-radius:7px;border:1px solid var(--line);background:#1b1b21;
+  color:var(--ink);font-size:15px;line-height:1;cursor:pointer;
+}
+.stepper button:active{background:#24242c}
+.bar{height:3px;border-radius:2px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .25s ease}
+main{flex:1;display:flex;align-items:center;justify-content:center;padding:24px 18px 8px}
+.card{width:100%;max-width:640px;text-align:center}
+.tag{display:inline-block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);
+  border:1px solid var(--line);border-radius:999px;padding:2px 9px;margin-bottom:18px;font-family:var(--mono)}
+.word{font-size:clamp(38px,9vw,64px);line-height:1.1;font-weight:600;letter-spacing:-.01em;word-break:break-word}
+.phon{margin-top:8px;color:var(--dim);font-family:var(--mono);font-size:14px;min-height:20px}
+.senses{margin:26px auto 0;padding:0;list-style:none;max-width:520px;text-align:left}
+.senses li{padding:7px 12px;border-radius:8px;background:#101015;margin-bottom:6px;font-size:17px}
+.senses li b{color:var(--accent);font-weight:600;margin-right:8px;font-family:var(--mono);font-size:13px}
+.ex{margin:18px auto 0;max-width:560px;text-align:left;font-size:14px;line-height:1.65;color:#c9c9d2;
+  border-left:2px solid var(--line);padding-left:12px}
+.ex cite{display:block;margin-top:6px;color:var(--dim);font-size:12px;font-style:normal;font-family:var(--mono)}
+.opts{margin:26px auto 0;display:grid;gap:10px;max-width:520px}
+.opt{
+  display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;
+  padding:14px 16px;border-radius:10px;border:1px solid var(--line);background:#14141a;color:var(--ink);
+  font-size:16px;cursor:pointer;transition:border-color .15s,background .15s;
+}
+.opt:hover{border-color:#3a3a46}
+.opt kbd{font-family:var(--mono);font-size:12px;color:var(--dim);flex:none;padding-top:2px}
+.opt.right{border-color:var(--ok);background:#12291f}
+.opt.wrong{border-color:var(--no);background:#2a1717}
+.opt[disabled]{cursor:default;opacity:.75}
+.actions{margin:30px auto 0;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.btn{
+  padding:12px 22px;border-radius:10px;border:1px solid var(--line);background:#1b1b22;color:var(--ink);
+  font-size:15px;cursor:pointer;min-width:112px;
+}
+.btn:hover{border-color:#3a3a46}
+.btn.primary{background:#ececf1;color:#0b0b0d;border-color:#ececf1;font-weight:600}
+.btn.ghost{background:transparent;color:var(--dim)}
+.btn:active{transform:translateY(1px)}
+.hint{margin-top:22px;color:var(--dim);font-size:12px}
+.hint kbd{font-family:var(--mono);border:1px solid var(--line);border-radius:4px;padding:1px 5px;margin:0 2px}
+.fb{margin-top:20px;font-size:14px;min-height:22px}
+.fb.ok{color:var(--ok)}
+.fb.no{color:var(--no)}
+.timer{font-family:var(--mono);font-size:12px;color:var(--dim);margin-top:10px;min-height:16px}
+footer{
+  padding:12px 18px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line);
+  display:flex;justify-content:space-between;align-items:center;gap:12px;
+  font-size:12px;color:var(--dim);flex-wrap:wrap;
+}
+footer .keys{display:flex;gap:12px;flex-wrap:wrap}
+footer kbd{font-family:var(--mono);border:1px solid var(--line);border-radius:4px;padding:1px 5px}
+.done{text-align:center}
+.done .big{font-size:30px;font-weight:600;margin-bottom:12px}
+.stat{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:520px;margin:24px auto 0}
+.stat div{background:#111116;border:1px solid var(--line);border-radius:10px;padding:14px 8px}
+.stat b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
+.stat span{font-size:11px;color:var(--dim)}
+.warn{max-width:560px;margin:60px auto;text-align:center;line-height:1.9;color:var(--dim)}
+.warn code{background:#15151a;padding:2px 8px;border-radius:6px;color:var(--ink);font-family:var(--mono)}
+@media (max-width:520px){
+  header{padding:12px 14px 8px}
+  main{padding:16px 14px 4px}
+  .senses li{font-size:16px}
+  .actions{gap:8px}
+  .btn{min-width:0;flex:1 1 40%;padding:12px 10px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hrow">
+    <span class="stepper">今日新词 <b id="hNew">0/20</b>
+      <button data-q="-1" aria-label="减少新词">−</button><button data-q="1" aria-label="增加新词">+</button>
+    </span>
+    <span>待复习 <b id="hDue">0</b></span>
+    <span>连续 <b id="hStreak">0</b> 天</span>
+    <span style="margin-left:auto">剩余 <b id="hLeft">0</b> 张</span>
+  </div>
+  <div class="bar"><i id="hBar"></i></div>
+</header>
+
+<main><div class="card" id="stage"></div></main>
+
+<footer>
+  <div class="keys" id="keys">
+    <span><kbd>Enter</kbd> 提交 / 已想起</span>
+    <span><kbd>Space</kbd> 想不起来</span>
+    <span><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> 选择 / 评分</span>
+  </div>
+  <div class="keys">
+    <span id="fData" style="cursor:pointer">导出</span>
+    <span id="fLoad" style="cursor:pointer">导入</span>
+  </div>
+</footer>
+
+<script src="data/bank.js"></script>
+<script>
+"use strict";
+/* ============ 数据 ============ */
+const BANK = window.__BANK__ || [];
+const META = window.__META__ || {};
+const BY_ID = new Map(BANK.map(w => [w.i, w]));
+const STUDY = BANK.filter(w => !w.n && w.c !== "proper")
+  .sort((a, b) => a.b - b.b || b.f - a.f);
+
+/* ============ 日期 ============ */
+const pad = n => String(n).padStart(2, "0");
+const todayStr = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const addDays = (s, n) => { const d = new Date(s + "T00:00:00"); d.setDate(d.getDate() + n); return todayStr(d); };
+
+/* ============ 状态 ============ */
+const KEY = "dsh.gaokao.en.m1";
+const blankState = () => ({
+  v: 1, cards: {},
+  day: { d: todayStr(), newQ: 20, revCap: 120, newDone: 0, revDone: 0, streak: 0, lastDone: null },
+});
+let S = (() => { try { const r = JSON.parse(localStorage.getItem(KEY)); return r && r.cards ? r : blankState(); } catch { return blankState(); } })();
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} }
+function ensureDay() {
+  const t = todayStr();
+  if (S.day.d !== t) { S.day.d = t; S.day.newDone = 0; S.day.revDone = 0; }
+}
+function touchStreak() {
+  const t = todayStr();
+  if (S.day.lastDone === t) return;
+  S.day.streak = S.day.lastDone === addDays(t, -1) ? (S.day.streak || 0) + 1 : 1;
+  S.day.lastDone = t;
+}
+
+/* ============ 调度（SM-2 变体 + 前 5 次固定阶梯） ============ */
+const LADDER = [1, 2, 4, 7, 15];
+function grader(id, g) {
+  const c = S.cards[id] || (S.cards[id] = { st: 1, ef: 2.5, iv: 0, due: todayStr(), reps: 0, lapses: 0, good: 0, last: null });
+  c.reps++;
+  if (g < 3) {
+    c.lapses++; c.good = 0;
+    c.ef = Math.max(1.3, c.ef - 0.2);
+    c.iv = 1;
+  } else if (g === 3) {
+    c.good = 0;
+    c.ef = Math.max(1.3, c.ef - 0.05);
+    c.iv = Math.max(1, Math.round(c.iv * 0.8));
+  } else if (g === 4) {
+    c.good++;
+    c.iv = c.reps <= 5 ? LADDER[Math.min(c.reps - 1, 4)] : Math.max(1, Math.round(c.iv * c.ef));
+  } else {
+    c.good++;
+    c.iv = c.reps <= 5 ? LADDER[Math.min(c.reps - 1, 4)] : Math.max(1, Math.round(c.iv * c.ef * 1.15));
+  }
+  c.last = todayStr();
+  c.due = addDays(c.last, c.iv);
+  // 晋级：1 初记 → 2 巩固 → 3 熟练（考场模式待 M2）
+  if (c.st <= 0) c.st = 1;
+  if (c.st === 1 && g >= 4) c.st = 2;
+  else if (c.st === 2 && g >= 4 && c.good >= 2) c.st = 3;
+  if (g < 3 && c.st > 1) c.st = Math.max(1, c.st - 1);
+  save();
+  return c;
+}
+
+/* ============ 队列 ============ */
+const kindOf = id => { const c = S.cards[id]; if (!c || c.st <= 0) return "learn"; if (c.st === 1) return "recall"; return "timed"; };
+function dueIds() {
+  const t = todayStr();
+  return Object.keys(S.cards)
+    .filter(id => S.cards[id].st >= 1 && S.cards[id].due <= t)
+    .sort((a, b) => (S.cards[a].due < S.cards[b].due ? -1 : 1))
+    .slice(0, S.day.revCap);
+}
+function newIds() {
+  const left = Math.max(0, S.day.newQ - S.day.newDone);
+  const out = [];
+  for (const w of STUDY) { if (out.length >= left) break; if (!S.cards[w.i]) out.push(w.i); }
+  return out;
+}
+let Q = [], idx = 0, skipped = new Set();
+function buildQueue() {
+  ensureDay();
+  const d = dueIds(), f = newIds();
+  const out = [], seen = new Set();
+  for (let i = 0; i < Math.max(d.length, f.length); i++) {
+    if (d[i] && !seen.has(d[i])) { out.push({ id: d[i], kind: kindOf(d[i]) }); seen.add(d[i]); }
+    if (f[i] && !seen.has(f[i])) { out.push({ id: f[i], kind: "learn" }); seen.add(f[i]); }
+  }
+  Q = out; idx = 0; skipped.clear();
+}
+
+/* ============ 干扰项 ============ */
+function glossOf(w) { return (w.s[0] && w.s[0][1]) || ""; }
+function pickDistractors(word, n = 2) {
+  const pos = (word.s[0] && word.s[0][0]) || "";
+  const pool = [], other = [];
+  for (let i = 0; i < 400; i++) {
+    const w = STUDY[(Math.random() * STUDY.length) | 0];
+    if (!w || w.i === word.i) continue;
+    const g = glossOf(w);
+    if (!g || g === glossOf(word)) continue;
+    ((w.s[0] && w.s[0][0]) === pos ? pool : other).push(g);
+    if (pool.length >= n) break;
+  }
+  return [...pool, ...other].slice(0, n);
+}
+const shuffle = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(v => v[1]);
+
+/* ============ 渲染 ============ */
+const stage = document.getElementById("stage");
+let phase = "prompt", t0 = 0, pending = null;
+
+function header() {
+  ensureDay();
+  const done = S.day.newDone, cap = S.day.newQ;
+  document.getElementById("hNew").textContent = `${done}/${cap}`;
+  document.getElementById("hDue").textContent = dueIds().length;
+  document.getElementById("hStreak").textContent = S.day.streak || 0;
+  document.getElementById("hLeft").textContent = Math.max(0, Q.length - idx);
+  const pct = Q.length ? Math.min(100, (idx / Q.length) * 100) : 0;
+  document.getElementById("hBar").style.width = pct + "%";
+}
+
+function phon(w) { return w.p ? `/${w.p}/` : ""; }
+function sensesHTML(w) {
+  return `<ul class="senses">${w.s.map(([pos, g]) => `<li><b>${pos || "—"}</b>${g}</li>`).join("")}</ul>`;
+}
+function exHTML(w) {
+  if (!w.e || !w.e.length) return "";
+  const [text, src] = w.e[0];
+  return `<div class="ex">${text}<cite>${src}</cite></div>`;
+}
+
+function renderDone() {
+  const c = Object.values(S.cards);
+  const st = [0, 0, 0, 0];
+  c.forEach(x => { st[Math.min(3, x.st || 0)]++; });
+  stage.innerHTML = `
+    <div class="done">
+      <div class="big">这一轮清空了</div>
+      <div style="color:var(--dim);font-size:14px">今天新词 ${S.day.newDone}/${S.day.newQ} · 已复习 ${S.day.revDone} 张 · 连续 ${S.day.streak || 0} 天</div>
+      <div class="stat">
+        <div><b>${st[1]}</b><span>初记</span></div>
+        <div><b>${st[2]}</b><span>巩固</span></div>
+        <div><b>${st[3]}</b><span>熟练（考场模式 M2）</span></div>
+      </div>
+      <div class="actions">
+        <button class="btn primary" id="again">再刷一轮</button>
+        <button class="btn ghost" id="topup">多背 10 个新词</button>
+      </div>
+      <div class="hint">明天再打开，到期的会自己排进来。</div>
+    </div>`;
+  document.getElementById("again").onclick = () => { S.day.revCap = Math.max(S.day.revCap, Math.round(S.day.revCap * 1.5)); save(); buildQueue(); render(); };
+  document.getElementById("topup").onclick = () => { S.day.newQ += 10; save(); buildQueue(); render(); };
+}
+
+function renderCard() {
+  if (idx >= Q.length) return renderDone();
+  const task = Q[idx], w = BY_ID.get(task.id);
+  if (!w) { idx++; return renderCard(); }
+  phase = "prompt"; t0 = performance.now(); pending = null;
+
+  const tagText = task.kind === "learn" ? "L0 · 认识卡"
+    : task.kind === "recall" ? "L1 · 初记" : "L2 · 巩固（计时）";
+
+  if (task.kind === "learn") {
+    stage.innerHTML = `
+      <div class="tag">${tagText}</div>
+      <div class="word">${w.w}</div>
+      <div class="phon">${phon(w)}</div>
+      ${sensesHTML(w)}
+      ${exHTML(w)}
+      <div class="actions">
+        <button class="btn primary" id="ok">记住了 →</button>
+        <button class="btn ghost" id="skip">跳过</button>
+      </div>
+      <div class="hint">看完点「记住了」，接着有一道一秒验证题。</div>`;
+    document.getElementById("ok").onclick = startVerify;
+    document.getElementById("skip").onclick = skip;
+    return;
+  }
+
+  if (task.kind === "recall") {
+    stage.innerHTML = `
+      <div class="tag">${tagText}</div>
+      <div class="word">${w.w}</div>
+      <div class="phon">${phon(w)}</div>
+      <div class="timer" id="timer">先自己回想中文</div>
+      <div id="reveal"></div>
+      <div class="actions" id="acts">
+        <button class="btn primary" id="shown">看答案（Space）</button>
+      </div>`;
+    document.getElementById("shown").onclick = () => revealRecall(task, w);
+    return;
+  }
+
+  // timed
+  stage.innerHTML = `
+    <div class="tag">${tagText}</div>
+    <div class="word">${w.w}</div>
+    <div class="phon">${phon(w)}</div>
+    <div class="timer" id="timer">0.0 s</div>
+    <div id="reveal"></div>
+    <div class="actions" id="acts">
+      <button class="btn primary" id="knew">已想起（Enter）</button>
+      <button class="btn ghost" id="nope">想不起来（Space）</button>
+    </div>`;
+  const tk = document.getElementById("timer");
+  pending = setInterval(() => { tk.textContent = ((performance.now() - t0) / 1000).toFixed(1) + " s"; }, 100);
+  document.getElementById("knew").onclick = () => timedAnswer(task, w, true);
+  document.getElementById("nope").onclick = () => timedAnswer(task, w, false);
+}
+
+function startVerify() {
+  const task = Q[idx], w = BY_ID.get(task.id);
+  phase = "verify";
+  const right = glossOf(w) || (w.s[0] ? w.s[0][1] : "");
+  const opts = shuffle([{ t: right, ok: true }, ...pickDistractors(w, 2).map(t => ({ t, ok: false }))]);
+  stage.innerHTML = `
+    <div class="tag">L0 · 一秒验证</div>
+    <div class="word">${w.w}</div>
+    <div class="phon">${phon(w)}</div>
+    <div class="hint" style="margin-top:18px;font-size:13px">挑出它的意思（别翻回去看）</div>
+    <div class="opts" id="opts">
+      ${opts.map((o, i) => `<button class="opt" data-i="${i}"><kbd>${i + 1}</kbd><span>${o.t}</span></button>`).join("")}
+    </div>
+    <div class="fb" id="fb"></div>`;
+  const btns = [...stage.querySelectorAll(".opt")];
+  btns.forEach((b, i) => b.onclick = () => answerVerify(task, w, opts, i, btns));
+  window.__verifyOpts = opts;
+}
+
+function answerVerify(task, w, opts, i, btns) {
+  if (phase !== "verify") return;
+  phase = "feedback";
+  const hit = opts[i].ok;
+  btns.forEach((b, j) => { b.disabled = true; if (opts[j].ok) b.classList.add("right"); else if (j === i) b.classList.add("wrong"); });
+  const fb = document.getElementById("fb");
+  fb.className = "fb " + (hit ? "ok" : "no");
+  fb.textContent = hit ? "对 —— 这张进「初记」" : `不对，正确答案：${glossOf(w)}`;
+  const c = grader(w.i, hit ? 4 : 2);
+  c.st = 1;
+  S.day.newDone++;
+  touchStreak(); save();
+  stage.insertAdjacentHTML("beforeend", `
+    <div class="actions"><button class="btn primary" id="next">继续（Enter）</button></div>`);
+  document.getElementById("next").onclick = next;
+}
+
+function revealRecall(task, w) {
+  if (phase === "reveal") return;
+  phase = "reveal";
+  document.getElementById("reveal").innerHTML = sensesHTML(w) + exHTML(w);
+  const acts = document.getElementById("acts");
+  acts.innerHTML = `
+    <button class="btn ghost" data-g="0">想不起来</button>
+    <button class="btn" data-g="4">想起来了</button>
+    <button class="btn primary" data-g="5">秒答</button>`;
+  acts.querySelectorAll("[data-g]").forEach(b => b.onclick = () => {
+    grader(w.i, Number(b.dataset.g));
+    S.day.revDone++; touchStreak(); save(); next();
+  });
+}
+
+function timedAnswer(task, w, knew) {
+  if (phase !== "prompt") return;
+  clearInterval(pending); pending = null;
+  const ms = performance.now() - t0;
+  let g;
+  if (knew) g = ms < 1200 ? 5 : ms < 2500 ? 4 : 3;
+  else g = 2;
+  phase = "reveal";
+  const c = grader(w.i, g);
+  S.day.revDone++; touchStreak(); save();
+  document.getElementById("reveal").innerHTML = sensesHTML(w) + exHTML(w)
+    + `<div class="fb ${g >= 4 ? "ok" : "no"}" style="margin-top:14px">${knew ? (g === 5 ? "秒懂 ✓" : g === 4 ? "合格 ✓" : "慢了（>2.5s）") : "已降级，明天再来"}</div>`;
+  document.getElementById("acts").innerHTML = `<button class="btn primary" id="next">继续（Enter）</button>`;
+  document.getElementById("next").onclick = next;
+}
+
+function skip() {
+  const task = Q[idx];
+  if (task && !skipped.has(task.id)) { skipped.add(task.id); Q.push(task); }
+  idx++; render();
+}
+function next() { idx++; render(); }
+
+function render() { header(); renderCard(); }
+
+/* ============ 键位 ============ */
+addEventListener("keydown", e => {
+  const k = e.key;
+  if (k === "Enter") {
+    e.preventDefault();
+    const b = stage.querySelector("#ok, #shown, #knew, #next");
+    if (b) b.click();
+    return;
+  }
+  if (k === " ") {
+    e.preventDefault();
+    if (phase === "prompt") {
+      const b = stage.querySelector("#shown, #nope");
+      if (b) b.click();
+    } else if (phase === "reveal" || phase === "feedback") {
+      const b = stage.querySelector("#next");
+      if (b) b.click();
+    }
+    return;
+  }
+  if (/^[1-3]$/.test(k) && phase === "reveal") {
+    const list = [...stage.querySelectorAll("[data-g]")];
+    const b = list[Number(k) - 1];
+    if (b) { b.click(); return; }
+  }
+  if (/^[1-4]$/.test(k) && phase === "verify") {
+    const b = stage.querySelector(`.opt[data-i="${Number(k) - 1}"]`);
+    if (b) b.click();
+    return;
+  }
+  if (k === "s" || k === "S") { if (phase === "prompt") skip(); }
+});
+
+/* ============ 配额步进器 ============ */
+document.querySelectorAll("[data-q]").forEach(b => b.onclick = () => {
+  const d = Number(b.dataset.q);
+  S.day.newQ = Math.max(0, Math.min(60, S.day.newQ + d));
+  save(); buildQueue(); render();
+});
+
+/* ============ 导入导出 ============ */
+document.getElementById("fData").onclick = () => {
+  const blob = new Blob([JSON.stringify(S, null, 1)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `english-progress-${todayStr()}.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+};
+const fileIn = document.createElement("input");
+fileIn.type = "file"; fileIn.accept = "application/json"; fileIn.style.display = "none";
+document.body.appendChild(fileIn);
+document.getElementById("fLoad").onclick = () => fileIn.click();
+fileIn.onchange = () => {
+  const f = fileIn.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const j = JSON.parse(r.result);
+      if (!j.cards) throw new Error("格式不对");
+      S = j; ensureDay(); save(); buildQueue(); render();
+    } catch (err) { alert("导入失败：" + err.message); }
+  };
+  r.readAsText(f);
+};
+
+/* ============ 启动 ============ */
+if (!BANK.length) {
+  stage.innerHTML = `<div class="warn">没读到词库 <code>data/bank.js</code>。<br>先跑一次：<br><code>node tools/build-web.mjs</code><br>再刷新本页。</div>`;
+} else {
+  ensureDay(); buildQueue(); render();
+}
+
+/* ============ 冒烟测试（?smoke=1） ============ */
+if (location.search.includes("smoke=1")) {
+  try { localStorage.removeItem(KEY); } catch {}
+  S = blankState(); ensureDay(); buildQueue(); render();
+  const log = [];
+  const step = (label, fn) => { try { fn(); log.push("✓ " + label); } catch (e) { log.push("✗ " + label + " :: " + e.message); } };
+  step("词库加载", () => { if (!BANK.length) throw new Error("empty"); });
+  step("队列构建", () => { if (!Q.length) throw new Error("queue empty"); });
+  step("L0 出卡", () => { if (!stage.querySelector(".word")) throw new Error("no word"); });
+  step("验证题三选一", () => { startVerify(); if (stage.querySelectorAll(".opt").length !== 3) throw new Error("opts!=3"); });
+  step("答对进初记", () => {
+    const opts = window.__verifyOpts, i = opts.findIndex(o => o.ok);
+    answerVerify(Q[idx], BY_ID.get(Q[idx].id), opts, i, [...stage.querySelectorAll(".opt")]);
+    const c = S.cards[Q[idx].id];
+    if (c.st !== 1) throw new Error("stage=" + c.st);
+    if (!(c.due > todayStr())) throw new Error("due not future");
+  });
+  step("L1 揭示 + 评分", () => {
+    next();
+    const t = Q[idx];
+    if (t && t.kind === "recall") {
+      revealRecall(t, BY_ID.get(t.id));
+      const b = stage.querySelector('[data-g="5"]');
+      if (!b) throw new Error("no rate btn");
+      b.click();
+    }
+  });
+  step("L2 计时评级", () => {
+    const id = "en:the.test";
+    const g = grader(id, 5);
+    if (g.iv < 1) throw new Error("iv<1");
+    delete S.cards[id];
+  });
+  step("配额步进器", () => {
+    const before = S.day.newQ;
+    document.querySelector('[data-q="1"]').click();
+    if (S.day.newQ !== before + 1) throw new Error("stepper no-op");
+    document.querySelector('[data-q="-1"]').click();
+  });
+  step("持久化", () => { const raw = localStorage.getItem(KEY); if (!raw) throw new Error("no save"); });
+  const pass = log.every(l => l.startsWith("✓"));
+  document.title = pass ? "SMOKE PASS" : "SMOKE FAIL";
+  const NLC = String.fromCharCode(10);
+  const pre = document.createElement("pre");
+  pre.style.cssText = "position:fixed;inset:0;z-index:99;margin:0;padding:20px;background:#0b0b0d;color:#ececf1;font:15px/1.9 ui-monospace,monospace;white-space:pre-wrap";
+  pre.textContent = (pass ? "SMOKE PASS" : "SMOKE FAIL") + NLC + NLC + log.join(NLC);
+  const r = stage.getBoundingClientRect();
+  pre.textContent += NLC + NLC + "viewport " + innerWidth + "x" + innerHeight
+    + NLC + "card w=" + Math.round(r.width) + " left=" + Math.round(r.left) + " centered=" + (Math.abs((r.left + r.width / 2) - innerWidth / 2) < 2);
+  document.body.appendChild(pre);
+}
+</script>
+</body>
+</html>
