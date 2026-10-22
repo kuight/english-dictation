@@ -72,7 +72,7 @@ R.push("# 词库主表报告（M0 + M0.5 合表）\n");
 R.push(`总条 **${words.length}** · core **${core.length}** · 分带 **${Math.max(...words.map((w) => w.band))}**（每带 ${BAND} 词）\n`);
 const fn = words.filter((w) => w.function);
 R.push("## 分带已按真题词频重排（功能词沉底）");
-R.push(`功能词 **${fn.length}** 个（the / of / to / i …）已标 \`function: true\` 并排到最后，默认不进学习池 —— 它们频次最高但早就认识，占着第一带纯属浪费时间。`);
+R.push(`功能词共 **${fn.length}** 个（其中 core 里 ${core.filter((w) => w.function).length} 个，the / of / to / i …）已标 \`function: true\` 并排到最后，默认不进学习池 —— 它们频次最高但早就认识，占着第一带纯属浪费时间。`);
 R.push(`**学习池 = core ${core.length} − 功能词 ${core.filter((w) => w.function).length} = ${core.filter((w) => !w.function).length} 词**，和「核心 3000」量级对得上。
 `);
 R.push(`core 里 **${hit.length}** 个词（${((hit.length / core.length) * 100).toFixed(1)}%）有真题原句，其余 ${zero.length} 个真题里没出现过。\n`);
