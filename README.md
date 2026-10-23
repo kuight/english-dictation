@@ -246,3 +246,19 @@ unit2-dictation\
 ```bash
 node tools/build-cloze.mjs     # data-src/exam/*.html → data/cloze.json + cloze.js + 报告
 ```
+---
+
+## 七选五 · 真题训练（M4）
+
+`qixuan.html`（双击 `七选五-开始.cmd`）。
+
+- **空前/空后上下文 + A–G 七个选项**，点选项即判，答完把该空的字母填进原文
+- 数据来自 2024 新高考Ⅰ卷官方答案（`36-F 37-B 38-E 39-A 40-D`），5 空一套
+- 键盘 `A`–`G` 直接选，`Enter` 下一空；错题优先重刷
+- 提醒文案点出七选五的真实解法：**先读空前空后的逻辑关系（转折/举例/指代），两个选项必然用不上**
+
+```bash
+node tools/build-qixuan.mjs    # data-src/exam/*.html → data/qixuan.json + qixuan.js + 报告
+```
+
+> 2023 / 2025 的页面里没有 7 个选项的连续文本，暂未抽取（见 `data/report-qixuan.md`）。
