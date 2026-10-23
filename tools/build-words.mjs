@@ -7,7 +7,7 @@ const OUT = "data";
 mkdirSync(OUT, { recursive: true });
 
 const POS_ALT = "art|ad|adv|adj|a|n|v|vt|vi|prep|conj|pron|int|num|aux|pl|abbr|modal|link-v";
-const POS_RE = new RegExp(`(?:^|[\\s，,；;])((?:${POS_ALT})\\.)`, "g");
+const POS_RE = /(?:^|[\s，,；;\u4e00-\u9fa5])((?:art|ad|adv|adj|a|n|v|vt|vi|prep|conj|pron|int|num|aux|pl|abbr|modal|link-v)\.)/g;
 
 const cleanPhone = (s) =>
   String(s ?? "")
