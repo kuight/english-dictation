@@ -35,7 +35,16 @@ main{flex:1;display:flex;align-items:center;justify-content:center;padding:24px 
 .card{width:100%;max-width:640px;text-align:center}
 .tag{display:inline-block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);
   border:1px solid var(--line);border-radius:999px;padding:2px 9px;margin-bottom:18px;font-family:var(--mono)}
-.word{font-size:clamp(38px,9vw,64px);line-height:1.1;font-weight:600;letter-spacing:-.01em;word-break:break-word}
+.wordrow{text-align:center;line-height:1}
+.spk{
+  width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:#1b1b22;
+  color:var(--dim);display:inline-grid;place-items:center;cursor:pointer;padding:0;
+  vertical-align:middle;margin-left:10px;
+}
+.spk:hover{color:var(--ink);border-color:#3a3a46}
+.spk.on{color:var(--accent);border-color:#31406b}
+.spk svg{pointer-events:none}
+.word{display:inline-block;vertical-align:middle;font-size:clamp(38px,9vw,64px);line-height:1.1;font-weight:600;letter-spacing:-.01em;word-break:break-word}
 .phon{margin-top:8px;color:var(--dim);font-family:var(--mono);font-size:14px;min-height:20px}
 .senses{margin:26px auto 0;padding:0;list-style:none;max-width:520px;text-align:left}
 .senses li{padding:7px 12px;border-radius:8px;background:#101015;margin-bottom:6px;font-size:17px}
@@ -86,6 +95,9 @@ footer kbd{font-family:var(--mono);border:1px solid var(--line);border-radius:4p
 .warn code{background:#15151a;padding:2px 8px;border-radius:6px;color:var(--ink);font-family:var(--mono)}
 @media (max-width:520px){
   header{padding:12px 14px 8px}
+  .hrow{font-size:12px;gap:8px 10px}
+  .hrow > span:last-child{margin-left:0 !important}
+  .stepper button{width:24px;height:24px}
   main{padding:16px 14px 4px}
   .senses li{font-size:16px}
   .actions{gap:8px}
@@ -102,9 +114,11 @@ footer kbd{font-family:var(--mono);border:1px solid var(--line);border-radius:4p
     </span>
     <span>待复习 <b id="hDue">0</b></span>
     <span>连续 <b id="hStreak">0</b> 天</span>
+    <span class="stepper"><button id="hTts" title="朗读开关" aria-label="朗读开关">🔊</button></span>
     <span style="margin-left:auto">剩余 <b id="hLeft">0</b> 张</span>
   </div>
   <div class="bar"><i id="hBar"></i></div>
+  <span id="hRead" hidden>boot</span>
 </header>
 
 <main><div class="card" id="stage"></div></main>
@@ -154,6 +168,47 @@ function touchStreak() {
   S.day.streak = S.day.lastDone === addDays(t, -1) ? (S.day.streak || 0) + 1 : 1;
   S.day.lastDone = t;
 }
+
+/* ============ 朗读（Web Speech API） ============ */
+const TTS_KEY = "dsh.gaokao.en.tts";
+const TTS = {
+  on: localStorage.getItem(TTS_KEY) !== "0",
+  voice: null,
+  ready: typeof speechSynthesis !== "undefined",
+  pick() {
+    if (!this.ready) return;
+    const vs = (speechSynthesis.getVoices() || []).filter(v => /^en/i.test(v.lang || ""));
+    this.voice = vs.find(v => /en[-_]GB/i.test(v.lang)) || vs.find(v => /en[-_]US/i.test(v.lang)) || vs[0] || null;
+  },
+  say(text, rate) {
+    if (!this.on || !this.ready || !text) return false;
+    try {
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      if (this.voice) u.voice = this.voice;
+      u.lang = (this.voice && this.voice.lang) || "en-US";
+      u.rate = rate || 0.92;
+      u.pitch = 1;
+      speechSynthesis.speak(u);
+      return true;
+    } catch (e) { return false; }
+  },
+};
+if (TTS.ready) { TTS.pick(); speechSynthesis.onvoiceschanged = () => TTS.pick(); }
+// iOS/Chrome 首次必须由用户手势解锁
+const unlock = () => { if (TTS.ready) { try { speechSynthesis.resume(); } catch {} } };
+addEventListener("pointerdown", unlock, { once: true });
+addEventListener("keydown", unlock, { once: true });
+
+function syncTtsBtn() {
+  const b = document.getElementById("hTts");
+  if (!b) return;
+  b.textContent = TTS.on ? "🔊" : "🔇";
+  b.classList.toggle("on", TTS.on);
+  b.style.color = TTS.on ? "var(--accent)" : "var(--dim)";
+}
+
+const SPK_ICON = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16.5 8.6a5 5 0 0 1 0 6.8" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round"/><path d="M19.2 6a8.6 8.6 0 0 1 0 12" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round" opacity=".5"/></svg>';
 
 /* ============ 调度（SM-2 变体 + 前 5 次固定阶梯） ============ */
 const LADDER = [1, 2, 4, 7, 15];
@@ -243,6 +298,8 @@ function header() {
   document.getElementById("hLeft").textContent = Math.max(0, Q.length - idx);
   const pct = Q.length ? Math.min(100, (idx / Q.length) * 100) : 0;
   document.getElementById("hBar").style.width = pct + "%";
+  const rd = document.getElementById("hRead");
+  if (rd) rd.textContent = `新词 ${done}/${cap} · 到期 ${dueIds().length} · 连打 ${S.day.streak || 0} · 剩余 ${Math.max(0, Q.length - idx)}`;
 }
 
 function phon(w) { return w.p ? `/${w.p}/` : ""; }
@@ -290,7 +347,7 @@ function renderCard() {
   if (task.kind === "learn") {
     stage.innerHTML = `
       <div class="tag">${tagText}</div>
-      <div class="word">${w.w}</div>
+      <div class="wordrow"><span class="word">${w.w}</span><button class="spk" id="spk" title="朗读（P）" aria-label="朗读">${SPK_ICON}</button></div>
       <div class="phon">${phon(w)}</div>
       ${sensesHTML(w)}
       ${exHTML(w)}
@@ -301,13 +358,18 @@ function renderCard() {
       <div class="hint">看完点「记住了」，接着有一道一秒验证题。</div>`;
     document.getElementById("ok").onclick = startVerify;
     document.getElementById("skip").onclick = skip;
+    bindSpk(w);
+    setTimeout(() => {
+      const ok = TTS.say(w.w);   // 认识卡：进卡就念一遍
+      if (!ok && TTS.on) noteVoice();
+    }, 140);
     return;
   }
 
   if (task.kind === "recall") {
     stage.innerHTML = `
       <div class="tag">${tagText}</div>
-      <div class="word">${w.w}</div>
+      <div class="wordrow"><span class="word">${w.w}</span><button class="spk" id="spk" title="朗读（P）" aria-label="朗读">${SPK_ICON}</button></div>
       <div class="phon">${phon(w)}</div>
       <div class="timer" id="timer">先自己回想中文</div>
       <div id="reveal"></div>
@@ -315,6 +377,7 @@ function renderCard() {
         <button class="btn primary" id="shown">看答案（Space）</button>
       </div>`;
     document.getElementById("shown").onclick = () => revealRecall(task, w);
+    bindSpk(w);
     return;
   }
 
@@ -333,8 +396,22 @@ function renderCard() {
   pending = setInterval(() => { tk.textContent = ((performance.now() - t0) / 1000).toFixed(1) + " s"; }, 100);
   document.getElementById("knew").onclick = () => timedAnswer(task, w, true);
   document.getElementById("nope").onclick = () => timedAnswer(task, w, false);
+  bindSpk(w);
 }
 
+let voiceNoted = false;
+function noteVoice() {
+  if (voiceNoted) return;
+  voiceNoted = true;
+  const h = document.querySelector(".hint");
+  if (h) h.textContent = "⚠ 这台设备没给出英文语音（浏览器语音列表为空）。右上角 🔊 可关/开；Windows 建议在系统里装个英文语音包。";
+}
+let spkWord = "";
+function bindSpk(w) {
+  spkWord = w.w;
+  const b = document.getElementById("spk");
+  if (b) b.onclick = () => TTS.say(w.w);
+}
 function startVerify() {
   const task = Q[idx], w = BY_ID.get(task.id);
   phase = "verify";
@@ -375,6 +452,7 @@ function revealRecall(task, w) {
   if (phase === "reveal") return;
   phase = "reveal";
   document.getElementById("reveal").innerHTML = sensesHTML(w) + exHTML(w);
+  TTS.say(w.w);
   const acts = document.getElementById("acts");
   acts.innerHTML = `
     <button class="btn ghost" data-g="0">想不起来</button>
@@ -396,6 +474,7 @@ function timedAnswer(task, w, knew) {
   phase = "reveal";
   const c = grader(w.i, g);
   S.day.revDone++; touchStreak(); save();
+  TTS.say(w.w);
   document.getElementById("reveal").innerHTML = sensesHTML(w) + exHTML(w)
     + `<div class="fb ${g >= 4 ? "ok" : "no"}" style="margin-top:14px">${knew ? (g === 5 ? "秒懂 ✓" : g === 4 ? "合格 ✓" : "慢了（>2.5s）") : "已降级，明天再来"}</div>`;
   document.getElementById("acts").innerHTML = `<button class="btn primary" id="next">继续（Enter）</button>`;
@@ -410,6 +489,16 @@ function skip() {
 function next() { idx++; render(); }
 
 function render() { header(); renderCard(); }
+
+/* ============ 临时诊断（?debug=1） ============ */
+if (location.search.includes("debug=1")) {
+  setTimeout(() => {
+    const m = document.querySelector("main"), c = document.querySelector(".card"),
+          w = document.querySelector(".wordrow"), h = document.querySelector(".hint");
+    const f = (el) => el ? Math.round(el.getBoundingClientRect().width) + "@" + Math.round(el.getBoundingClientRect().left) : "-";
+    if (h) h.textContent = "vw " + innerWidth + " | main " + f(m) + " | card " + f(c) + " | wordrow " + f(w);
+  }, 300);
+}
 
 /* ============ 键位 ============ */
 addEventListener("keydown", e => {
@@ -441,6 +530,7 @@ addEventListener("keydown", e => {
     if (b) b.click();
     return;
   }
+  if (k === "p" || k === "P") { if (spkWord) TTS.say(spkWord); return; }
   if (k === "s" || k === "S") { if (phase === "prompt") skip(); }
 });
 
@@ -450,6 +540,13 @@ document.querySelectorAll("[data-q]").forEach(b => b.onclick = () => {
   S.day.newQ = Math.max(0, Math.min(60, S.day.newQ + d));
   save(); buildQueue(); render();
 });
+
+document.getElementById("hTts").onclick = () => {
+  TTS.on = !TTS.on;
+  localStorage.setItem(TTS_KEY, TTS.on ? "1" : "0");
+  syncTtsBtn();
+  if (!TTS.on && TTS.ready) { try { speechSynthesis.cancel(); } catch {} }
+};
 
 /* ============ 导入导出 ============ */
 document.getElementById("fData").onclick = () => {
@@ -481,7 +578,7 @@ fileIn.onchange = () => {
 if (!BANK.length) {
   stage.innerHTML = `<div class="warn">没读到词库 <code>data/bank.js</code>。<br>先跑一次：<br><code>node tools/build-web.mjs</code><br>再刷新本页。</div>`;
 } else {
-  ensureDay(); buildQueue(); render();
+  ensureDay(); buildQueue(); render(); syncTtsBtn();
 }
 
 /* ============ 冒烟测试（?smoke=1） ============ */
@@ -523,6 +620,10 @@ if (location.search.includes("smoke=1")) {
     if (S.day.newQ !== before + 1) throw new Error("stepper no-op");
     document.querySelector('[data-q="-1"]').click();
   });
+  step("TTS 可用", () => {
+    if (typeof speechSynthesis === "undefined") throw new Error("no speechSynthesis");
+    if (!TTS.on) throw new Error("tts off");
+  });
   step("持久化", () => { const raw = localStorage.getItem(KEY); if (!raw) throw new Error("no save"); });
   const pass = log.every(l => l.startsWith("✓"));
   document.title = pass ? "SMOKE PASS" : "SMOKE FAIL";
@@ -530,6 +631,8 @@ if (location.search.includes("smoke=1")) {
   const pre = document.createElement("pre");
   pre.style.cssText = "position:fixed;inset:0;z-index:99;margin:0;padding:20px;background:#0b0b0d;color:#ececf1;font:15px/1.9 ui-monospace,monospace;white-space:pre-wrap";
   pre.textContent = (pass ? "SMOKE PASS" : "SMOKE FAIL") + NLC + NLC + log.join(NLC);
+  const rr = document.getElementById("hRead");
+  if (rr) rr.textContent = (pass ? "SMOKE PASS" : "SMOKE FAIL") + " | " + log.map(x => x.replace(/ :: .*/, "")).join(" | ");
   const r = stage.getBoundingClientRect();
   pre.textContent += NLC + NLC + "viewport " + innerWidth + "x" + innerHeight
     + NLC + "card w=" + Math.round(r.width) + " left=" + Math.round(r.left) + " centered=" + (Math.abs((r.left + r.width / 2) - innerWidth / 2) < 2);
