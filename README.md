@@ -262,3 +262,19 @@ node tools/build-qixuan.mjs    # data-src/exam/*.html → data/qixuan.json + qix
 ```
 
 > 2023 / 2025 的页面里没有 7 个选项的连续文本，暂未抽取（见 `data/report-qixuan.md`）。
+---
+
+## 完形填空 · 真题训练（M5）
+
+`wanxing.html`（双击 `完形-开始.cmd`）。
+
+- **15 题一套**，每题给空前/空后上下文 + A–D 四个选项，答完把这空的字母填进原文
+- 答案取自 2024 新高考Ⅰ卷官方答案串（`CADCB DCBBA DADBC`），与真题逐题对应
+- 键盘 `A`–`D` 选，`Enter` 下一空；错题优先重刷
+- 提示文案点出完形的真实考点：**先看空前后的转折/并列/因果，再看搭配**
+
+```bash
+node tools/build-wanxing.mjs    # → data/wanxing.json + wanxing.js + 报告
+```
+
+> 2023 / 2025 未抽（页面里 15 题选项没有连续文本），见 `data/report-wanxing.md`。
