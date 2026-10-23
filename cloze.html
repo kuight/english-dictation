@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>语法填空 · 真题（新高考Ⅰ卷）</title>
+<style>
+:root{--bg:#0b0b0d;--card:#15151a;--line:#26262e;--ink:#ececf1;--dim:#8b8b96;
+  --ok:#5ad19a;--no:#ff7a7a;--accent:#7aa2ff;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.65 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+  display:flex;flex-direction:column;min-height:100dvh}
+header{padding:14px 18px 10px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:8px;
+  position:sticky;top:0;background:var(--bg);z-index:5}
+.hrow{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--dim);align-items:center}
+.hrow b{color:var(--ink);font-variant-numeric:tabular-nums}
+.bar{height:3px;background:var(--line);border-radius:2px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .25s}
+main{flex:1;display:flex;align-items:center;justify-content:center;padding:24px 18px 8px}
+.card{width:100%;max-width:720px}
+.tag{display:inline-block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);
+  border:1px solid var(--line);border-radius:999px;padding:2px 9px;margin-bottom:16px;font-family:var(--mono)}
+.sent{font-size:18px;line-height:2.1;letter-spacing:.01em}
+.sent .oth{color:var(--dim)}
+.inp{width:150px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:#101015;color:var(--ink);
+  font-size:17px;font-family:var(--mono);outline:none;text-align:center}
+.inp:focus{border-color:#3a3a46}
+.inp.ok{border-color:var(--ok)} .inp.no{border-color:var(--no)}
+.hintw{color:var(--dim);font-family:var(--mono);font-size:15px;margin-left:4px}
+.actions{margin-top:24px;display:flex;gap:10px;flex-wrap:wrap}
+.btn{padding:11px 20px;border-radius:9px;border:1px solid var(--line);background:#1d1d24;color:var(--ink);
+  font-size:15px;cursor:pointer;min-width:104px}
+.btn.primary{background:#ececf1;color:#0b0b0d;border-color:#ececf1;font-weight:600}
+.btn.ghost{background:transparent;color:var(--dim)}
+.fb{margin-top:18px;font-size:15px;min-height:26px;line-height:1.8}
+.fb.ok{color:var(--ok)} .fb.no{color:var(--no)}
+.point{margin-top:12px;border-left:2px solid var(--accent);padding-left:12px;font-size:14px;line-height:1.8;color:#c9c9d2}
+.point b{color:var(--accent);font-weight:600}
+.hint{margin-top:14px;color:var(--dim);font-size:12px}
+.hint kbd{font-family:var(--mono);border:1px solid var(--line);border-radius:4px;padding:1px 5px}
+footer{padding:12px 18px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line);
+  display:flex;justify-content:space-between;gap:12px;font-size:12px;color:var(--dim);flex-wrap:wrap}
+footer .keys{display:flex;gap:12px;flex-wrap:wrap}
+footer kbd{font-family:var(--mono);border:1px solid var(--line);border-radius:4px;padding:1px 5px}
+.done{text-align:center}
+.done .big{font-size:26px;font-weight:600;margin-bottom:10px}
+.stat{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:20px}
+.stat div{background:#111116;border:1px solid var(--line);border-radius:9px;padding:12px 8px;text-align:center}
+.stat b{display:block;font-size:20px} .stat span{font-size:11px;color:var(--dim)}
+.warn{max-width:560px;margin:60px auto;text-align:center;color:var(--dim);line-height:2}
+@media (max-width:560px){ .sent{font-size:16px;line-height:2} .inp{width:120px} .btn{flex:1 1 40%;min-width:0} }
+</style>
+</head>
+<body>
+<header>
+  <div class="hrow">
+    <span>本轮 <b id="hDone">0/10</b></span>
+    <span>错空 <b id="hWrong">0</b></span>
+    <span>正确率 <b id="hRate">—</b></span>
+    <span style="margin-left:auto"><a href="train.html" style="color:var(--dim);text-decoration:none">← 词汇</a></span>
+  </div>
+  <div class="bar"><i id="hBar"></i></div>
+  <span id="hRead" data-readout hidden>boot</span>
+</header>
+<main><div class="card" id="stage"></div></main>
+<footer>
+  <div class="keys"><span><kbd>Enter</kbd> 提交 / 下一空</span><span><kbd>Tab</kbd> 看答案</span></div>
+  <div class="keys"><span id="fData" style="cursor:pointer">导出</span><span id="fLoad" style="cursor:pointer">导入</span></div>
+</footer>
+
+<script src="data/cloze.js"></script>
+<script>
+"use strict";
+const ITEMS = window.__CLOZE__ || [];
+if (!ITEMS.length) {
+  document.getElementById("stage").innerHTML =
+    '<div class="warn">没读到 <code>data/cloze.js</code>。<br>先跑 <code>node tools/build-cloze.mjs</code>。</div>';
+}
+
+const pad = n => String(n).padStart(2, "0");
+const todayStr = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const KEY = "dsh.gaokao.cloze.v1";
+let S = (() => { try { const r = JSON.parse(localStorage.getItem(KEY)); return r && r.items ? r : { v: 1, items: {} }; } catch { return { v: 1, items: {} }; } })();
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
+
+const norm = s => String(s).toLowerCase().trim().replace(/[.,!?;:'"()]/g, "").replace(/\s+/g, " ");
+const isRight = (val, it) => {
+  const v = norm(val);
+  if (!v) return false;
+  return (it.accept && it.accept.length ? it.accept : [it.answer]).some(a => norm(a) === v);
+};
+const blankOf = (s, no) => new RegExp("_{2,}\\s*" + no + "\\s*_{2,}");
+const tidy = s => s.replace(/_{2,}\s*\d{2}\s*_{2,}/g, " ______ ");
+
+let Q = [], idx = 0, cur = null, phase = "ask";
+
+function header() {
+  const wrong = ITEMS.filter(x => (S.items[x.id] || {}).wrong > 0).length;
+  let ok = 0, tot = 0;
+  for (const x of ITEMS) { const r = S.items[x.id]; if (r) { ok += r.ok || 0; tot += (r.ok || 0) + (r.wrong || 0); } }
+  document.getElementById("hWrong").textContent = wrong;
+  document.getElementById("hRate").textContent = tot ? Math.round((ok / tot) * 100) + "%" : "—";
+  document.getElementById("hDone").textContent = `${Math.min(idx, Q.length)}/${Q.length}`;
+  document.getElementById("hBar").style.width = (Q.length ? Math.min(100, (idx / Q.length) * 100) : 0) + "%";
+  const rd = document.getElementById("hRead");
+  if (rd) rd.textContent = `idx ${idx}/${Q.length} · wrong ${wrong} · rate ${tot ? Math.round((ok / tot) * 100) + "%" : "-"}`;
+}
+
+function buildQueue() {
+  const st = id => S.items[id] || { ok: 0, wrong: 0 };
+  const bad = ITEMS.filter(x => st(x.id).wrong > 0);
+  const rest = ITEMS.filter(x => !bad.includes(x));
+  return [...bad, ...rest];
+}
+
+const stage = document.getElementById("stage");
+
+function renderDone() {
+  const wrong = ITEMS.filter(x => (S.items[x.id] || {}).wrong > 0).length;
+  stage.innerHTML = `<div class="done">
+    <div class="big">本轮做完了</div>
+    <div style="color:var(--dim);font-size:14px">共 ${Q.length} 空 · 仍错 ${wrong} 空</div>
+    <div class="actions"><button class="btn primary" id="again">再刷一轮（错空优先）</button></div></div>`;
+  document.getElementById("again").onclick = () => { Q = buildQueue(); idx = 0; render(); };
+}
+
+function render() {
+  header();
+  if (idx >= Q.length) return renderDone();
+  cur = Q[idx];
+  phase = "ask";
+  const re = blankOf(cur.sentence, cur.no);
+  const m = cur.sentence.match(re);
+  const before = m ? cur.sentence.slice(0, m.index) : cur.sentence;
+  let after = m ? cur.sentence.slice(m.index + m[0].length) : "";
+  // 括号提示已经在空后面单独显示，句子里的那份要去掉，否则重复
+  after = after.replace(/^\s*\([^)]{1,20}\)\s*/, "");
+  const beforeTxt = before.trim() ? before : "…";
+  stage.innerHTML = `
+    <div class="tag">${cur.paper} · 第 ${cur.no} 空</div>
+    <div class="sent">
+      <span>${tidy(beforeTxt)}</span><input class="inp" id="typing" autocomplete="off" spellcheck="false" placeholder="填这里">
+      <span class="hintw">${cur.hint ? "（" + cur.hint + "）" : ""}</span><span>${tidy(after)}</span>
+    </div>
+    <div class="fb" id="fb"></div>
+    <div class="actions">
+      <button class="btn primary" id="check">提交（Enter）</button>
+      <button class="btn ghost" id="peek">看答案（Tab）</button>
+    </div>
+    <div class="hint">一个空填一个词或短语；大小写不敏感。${cur.hint ? "" : "（无提示词的空考语法词）"}</div>`;
+  const inp = document.getElementById("typing");
+  inp.focus();
+  document.getElementById("check").onclick = () => submit(false);
+  document.getElementById("peek").onclick = () => submit(true);
+  inp.onkeydown = e => {
+    if (e.key === "Enter") { e.preventDefault(); submit(false); }
+    if (e.key === "Tab") { e.preventDefault(); submit(true); }
+  };
+}
+
+function submit(peeked) {
+  if (phase !== "ask") return;
+  phase = "done";
+  const inp = document.getElementById("typing");
+  const hit = !peeked && isRight(inp.value, cur);
+  const rec = S.items[cur.id] || (S.items[cur.id] = { ok: 0, wrong: 0 });
+  if (hit) { rec.ok++; rec.wrong = Math.max(0, rec.wrong - 1); } else rec.wrong++;
+  save();
+  inp.disabled = true; inp.classList.add(hit ? "ok" : "no");
+  const fb = document.getElementById("fb");
+  fb.className = "fb " + (hit ? "ok" : "no");
+  fb.textContent = hit ? "对" : "答案：" + cur.answer + (cur.accept.length > 1 ? "（也可 " + cur.accept.slice(1).join(" / ") + "）" : "");
+  stage.insertAdjacentHTML("beforeend", `
+    <div class="point"><b>${cur.point || "考点"}</b>　${(cur.explain || "").replace(/【[^】]*】/g, "").slice(0, 220)}</div>
+    <div class="actions"><button class="btn primary" id="next">下一空（Enter）</button></div>`);
+  document.getElementById("check").style.display = "none";
+  document.getElementById("peek").style.display = "none";
+  document.getElementById("next").onclick = () => { idx++; render(); };
+  header();
+}
+
+document.getElementById("fData").onclick = () => {
+  const blob = new Blob([JSON.stringify(S, null, 1)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = `cloze-progress-${todayStr()}.json`; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+};
+const fi = document.createElement("input");
+fi.type = "file"; fi.accept = "application/json"; fi.style.display = "none"; document.body.appendChild(fi);
+document.getElementById("fLoad").onclick = () => fi.click();
+fi.onchange = () => {
+  const f = fi.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => { try { const j = JSON.parse(r.result); if (!j.items) throw new Error("格式不对"); S = j; save(); Q = buildQueue(); idx = 0; render(); } catch (e) { alert("导入失败：" + e.message); } };
+  r.readAsText(f);
+};
+
+if (ITEMS.length) { Q = buildQueue(); render(); }
+
+/* 冒烟 */
+if (location.search.includes("smoke=1")) {
+  try { localStorage.removeItem(KEY); } catch {}
+  S = { v: 1, items: {} }; Q = buildQueue(); idx = 0;
+  const log = [];
+  const step = (n, fn) => { try { fn(); log.push("✓ " + n); } catch (e) { log.push("✗ " + n + " :: " + e.message); } };
+  step("数据加载", () => { if (ITEMS.length < 5) throw new Error("items=" + ITEMS.length); });
+  step("每空有答案", () => { for (const x of ITEMS) if (!x.answer) throw new Error("缺答案 " + x.id); });
+  step("渲染出输入框", () => { render(); if (!stage.querySelector("#typing")) throw new Error("no input"); });
+  step("大小写不敏感", () => {
+    const it = ITEMS.find(x => x.accept.length === 1);
+    if (!isRight(it.answer.toUpperCase(), it)) throw new Error("大写判错");
+  });
+  step("填对判对", () => {
+    idx = 0; render();
+    document.getElementById("typing").value = cur.answer;
+    submit(false);
+    if (!(S.items[cur.id].ok > 0)) throw new Error("没记 ok");
+    if (!stage.querySelector(".point")) throw new Error("没显示考点");
+  });
+  step("填错判错", () => { idx = 0; render(); document.getElementById("typing").value = "zzz"; submit(false); if (!(S.items[cur.id].wrong > 0)) throw new Error("没记 wrong"); });
+  step("看答案不算对", () => { idx = 0; render(); const b = (S.items[cur.id] || {}).ok || 0; submit(true); if (((S.items[cur.id] || {}).ok || 0) > b) throw new Error("peek 算对了"); });
+  step("持久化", () => { if (!localStorage.getItem(KEY)) throw new Error("no save"); });
+  const pass = log.every(l => l.startsWith("✓"));
+  const rd = document.getElementById("hRead");
+  if (rd) rd.textContent = (pass ? "SMOKE PASS" : "SMOKE FAIL") + " | " + log.map(x => x.replace(/ :: .*/, "")).join(" | ");
+  document.title = pass ? "SMOKE PASS" : "SMOKE FAIL";
+}
+</script>
+</body>
+</html>
