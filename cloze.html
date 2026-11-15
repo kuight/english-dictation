@@ -181,6 +181,16 @@ function submit(peeked) {
   header();
 }
 
+// 答完后 Enter 继续（输入框内的 Enter 由输入框自己处理）
+addEventListener("keydown", e => {
+  const t = e.target;
+  if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
+  if (e.key === "Enter") {
+    const b = document.querySelector("#next");
+    if (b) { e.preventDefault(); b.click(); }
+  }
+});
+
 document.getElementById("fData").onclick = () => {
   const blob = new Blob([JSON.stringify(S, null, 1)], { type: "application/json" });
   const a = document.createElement("a");
@@ -224,7 +234,7 @@ if (location.search.includes("smoke=1")) {
   step("持久化", () => { if (!localStorage.getItem(KEY)) throw new Error("no save"); });
   const pass = log.every(l => l.startsWith("✓"));
   const rd = document.getElementById("hRead");
-  if (rd) rd.textContent = (pass ? "SMOKE PASS" : "SMOKE FAIL") + " | " + log.map(x => x.replace(/ :: .*/, "")).join(" | ");
+  if (rd) rd.textContent = (pass ? "SMOKE PASS" : "SMOKE FAIL") + " | " + log.join(" | ");
   document.title = pass ? "SMOKE PASS" : "SMOKE FAIL";
 }
 </script>

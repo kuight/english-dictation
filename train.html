@@ -561,8 +561,10 @@ function renderWrite(task, w) {
     const fb = document.getElementById("fb");
     fb.className = "fb " + (hit ? "ok" : "no");
     fb.textContent = hit ? (hinted ? "对了（用了提示，评级降一档）" : "拼对了") : `正确答案：${w.w}`;
-    document.getElementById("check").textContent = "继续（Enter）";
-    document.getElementById("check").onclick = next;
+    const chk = document.getElementById("check");
+    chk.textContent = "继续（Enter）";
+    chk.id = "next";              // 换成 #next，全局 Enter 才能命中
+    chk.onclick = next;
     stage.insertAdjacentHTML("beforeend", `<div class="senses" style="margin-top:14px">${sensesHTML(w)}</div>`);
     TTS.say(w.w);
   };
@@ -689,6 +691,12 @@ if (location.search.includes("debug=1")) {
 
 /* ============ 键位 ============ */
 addEventListener("keydown", e => {
+  // 焦点在输入框里时，键盘一律交给输入框自己处理。
+  // 否则打中文时用 1-4 选候选字会被当成"选项"、按 s 会被当成"跳过"（真实踩过的坑）。
+  const tgt = e.target;
+  if (tgt && (tgt.tagName === "INPUT" || tgt.tagName === "TEXTAREA" || tgt.isContentEditable)) {
+    if (e.key !== "Escape") return;
+  }
   const k = e.key;
   if (k === "Enter") {
     e.preventDefault();
@@ -861,6 +869,31 @@ if (location.search.includes("smoke=1")) {
     if (!Q.length) throw new Error("错题队列空");
     wrongOnly = false; buildQueue();
   });
+  step("默写里按键不打断（空格/字母/数字）", () => {
+    const w = STUDY.find(x => x.wr) || STUDY[0];
+    S.cards[w.i] = { st: 2, ef: 2.5, iv: 2, due: todayStr(), reps: 2, lapses: 0, good: 1, last: todayStr() };
+    Q = [{ id: w.i, kind: "write" }]; idx = 0; render();
+    const inp = document.getElementById("typing");
+    if (!inp) throw new Error("没输入框");
+    const idxBefore = idx, phaseBefore = phase;
+    for (const k of [" ", "p", "s", "1", "4"]) {
+      const ev = new KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true });
+      inp.dispatchEvent(ev);
+      if (ev.defaultPrevented) throw new Error("按键被拦截：" + k);
+    }
+    if (idx !== idxBefore) throw new Error("按键把题跳了");
+    if (phase !== phaseBefore) throw new Error("按键改了状态");
+  });
+  step("答完 Enter 能继续", () => {
+    const inp = document.getElementById("typing");
+    inp.value = "x";
+    if (typeof submitWrite === "function") { /* 兼容旧写法 */ }
+    document.getElementById("check").click();
+    const before = idx;
+    const ev = new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true });
+    document.body.dispatchEvent(ev);
+    if (idx === before) throw new Error("Enter 没继续（按钮没换成 #next？）");
+  });
   step("TTS 可用", () => {
     if (typeof speechSynthesis === "undefined") throw new Error("no speechSynthesis");
     if (!TTS.on) throw new Error("tts off");
@@ -873,7 +906,7 @@ if (location.search.includes("smoke=1")) {
   pre.style.cssText = "position:fixed;inset:0;z-index:99;margin:0;padding:20px;background:#0b0b0d;color:#ececf1;font:15px/1.9 ui-monospace,monospace;white-space:pre-wrap";
   pre.textContent = (pass ? "SMOKE PASS" : "SMOKE FAIL") + NLC + NLC + log.join(NLC);
   const rr = document.getElementById("hRead");
-  if (rr) rr.textContent = (pass ? "SMOKE PASS" : "SMOKE FAIL") + " | " + log.map(x => x.replace(/ :: .*/, "")).join(" | ");
+  if (rr) rr.textContent = (pass ? "SMOKE PASS" : "SMOKE FAIL") + " | " + log.join(" | ");
   const r = stage.getBoundingClientRect();
   pre.textContent += NLC + NLC + "viewport " + innerWidth + "x" + innerHeight
     + NLC + "card w=" + Math.round(r.width) + " left=" + Math.round(r.left) + " centered=" + (Math.abs((r.left + r.width / 2) - innerWidth / 2) < 2);

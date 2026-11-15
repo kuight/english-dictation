@@ -159,6 +159,12 @@ function pick(label) {
 }
 
 addEventListener("keydown", e => {
+  // 焦点在输入框里时，键盘一律交给输入框自己处理。
+  // 否则打中文时用 1-4 选候选字会被当成"选项"、按 s 会被当成"跳过"（真实踩过的坑）。
+  const tgt = e.target;
+  if (tgt && (tgt.tagName === "INPUT" || tgt.tagName === "TEXTAREA" || tgt.isContentEditable)) {
+    if (e.key !== "Escape") return;
+  }
   const k = e.key.toUpperCase();
   if (phase === "ask" && /^[A-G]$/.test(k)) {
     const b = stage.querySelector('.opt[data-l="' + k + '"]');
@@ -217,7 +223,7 @@ if (location.search.includes("smoke=1")) {
   step("持久化", () => { if (!localStorage.getItem(KEY)) throw new Error("no save"); });
   const pass = log.every(l => l.startsWith("✓"));
   const rd = document.getElementById("hRead");
-  if (rd) rd.textContent = (pass ? "SMOKE PASS" : "SMOKE FAIL") + " | " + log.map(x => x.replace(/ :: .*/, "")).join(" | ");
+  if (rd) rd.textContent = (pass ? "SMOKE PASS" : "SMOKE FAIL") + " | " + log.join(" | ");
   document.title = pass ? "SMOKE PASS" : "SMOKE FAIL";
 }
 </script>

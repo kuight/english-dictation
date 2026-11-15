@@ -160,10 +160,21 @@ let memoryWrong = [];
 
 async function loadLists() {
   if (API) {
-    const r = await fetch('/api/lists', { cache: 'no-store' });
-    const j = await r.json();
-    LISTS = j.lists || [];
-    $('#source').textContent = '局域网模式：词库实时读自服务端，错词直接写回 lists\\ 里的文件（共 ' + LISTS.length + ' 个词库）';
+    // 优先用服务端实时词库；服务端没这接口就退回 all.js，绝不出现"空词库"
+    let fromServer = false;
+    try {
+      const r = await fetch('/api/lists', { cache: 'no-store' });
+      if (r.ok) {
+        const j = await r.json();
+        if (Array.isArray(j.lists) && j.lists.length) { LISTS = j.lists; fromServer = true; }
+      }
+    } catch (e) { fromServer = false; }
+    if (fromServer) {
+      $('#source').textContent = '局域网模式：词库实时读自服务端，错词直接写回 lists\\ 里的文件（共 ' + LISTS.length + ' 个词库）';
+    } else {
+      LISTS = Array.isArray(window.VOCAB_LISTS) ? window.VOCAB_LISTS : [];
+      $('#source').textContent = '静态模式：服务端无词库接口，已退回 lists\\all.js（共 ' + LISTS.length + ' 个词库）';
+    }
   } else {
     LISTS = Array.isArray(window.VOCAB_LISTS) ? window.VOCAB_LISTS : [];
     $('#source').textContent = '本地文件模式：词库来自 lists\\all.js，错词先存浏览器里（可导出）';
