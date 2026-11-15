@@ -419,7 +419,12 @@ function renderDone() {
   document.getElementById("topup").onclick = () => { S.day.newQ += 10; save(); buildQueue(); render(); };
 }
 
+function stopTimer() {
+  if (pending) { clearInterval(pending); pending = null; }
+}
+
 function renderCard() {
+  stopTimer();                       // 任何一次切题都先停表，避免计时器越积越多
   if (idx >= Q.length) return renderDone();
   const task = Q[idx], w = BY_ID.get(task.id);
   if (!w) { idx++; return renderCard(); }
@@ -655,7 +660,7 @@ function revealRecall(task, w) {
 
 function timedAnswer(task, w, knew) {
   if (phase !== "prompt") return;
-  clearInterval(pending); pending = null;
+  stopTimer();
   const ms = performance.now() - t0;
   let g;
   if (knew) g = ms < FAST_MS ? 5 : ms < OK_MS ? 4 : 3;
@@ -893,6 +898,14 @@ if (location.search.includes("smoke=1")) {
     const ev = new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true });
     document.body.dispatchEvent(ev);
     if (idx === before) throw new Error("Enter 没继续（按钮没换成 #next？）");
+  });
+  step("切题不留计时器", () => {
+    const w = STUDY.find(x => x.s.length > 2) || STUDY[0];
+    S.cards[w.i] = { st: 2, ef: 2.5, iv: 2, due: todayStr(), reps: 2, lapses: 0, good: 1, last: todayStr() };
+    Q = [{ id: w.i, kind: "timed" }]; idx = 0; render();
+    if (!pending) throw new Error("L2 没起计时器");
+    next();                                   // 直接切题（旧代码这里会漏 stopTimer）
+    if (pending) throw new Error("切题后计时器还在跑（泄漏）");
   });
   step("TTS 可用", () => {
     if (typeof speechSynthesis === "undefined") throw new Error("no speechSynthesis");
