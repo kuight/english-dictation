@@ -1,7 +1,14 @@
-﻿// 本文件由 build-lists.ps1 自动生成，请不要手改。
+// 本文件由 build-lists.ps1 自动生成，请不要手改。
 // 源数据在 lists\*.txt，改完双击「网页版-打开.cmd」或「工具-刷新网页词库.cmd」重新生成。
-// 生成时间：2026-10-14 23:18:56
+// 生成时间：2026-11-15 23:02:10
 window.VOCAB_LISTS = [
+  {
+    id: "A-handwritten01",
+    title: "手写新词 01",
+    type: "word",
+    count: 12, repeat: 3, gap: 1500,
+    items: [["give sb. a lift","phr.","捎某人一程"],["shower","n.","淋浴；阵雨；流星雨"],["discount","n.","折扣"],["receptionist","n.","接待员"],["signature","n.","签名"],["tasty","adj.","美味的"],["dynamic","adj.","活跃的；动态的"],["stretch","n.&v.","拉伸"],["demonstration","n.","展示"],["stem","n.&v.","n. 根；茎　v. 源自"],["stem from","phr.","源自（= originate from）"],["nurture","v.","培养"],["spark","n.&v.","n. 星火　v. 点燃；触发（= ignite）"],["lens","n.","镜头"],["integration","n.","融合"],["capture","v.","拍摄；捕捉；吸引"],["advocate","n.&v.","n. 提倡者　v. 倡议；提倡"],["collaborate","v.","合作"],["consistent with","phr.","与……一致"],["sustainable","adj.","可持续的"],["ease","v.","缓解；放宽"],["commitment to","phr.","投入；奉献；承诺"],["be passionate about","phr.","对……有热情"],["compassionate","adj.","有同情心的"],["fragile","adj.","脆弱的"],["endeavor","n.","努力；事业"],["prioritize","v.","优先处理；优先考虑"],["ethical","adj.","道德的；伦理的"],["figure","n.&v.","n. 人物；身材；数据；形象　v. 计算；认为"],["figure out","phr.","理解；弄明白（= make sense of）"],["appeal","n.&v.","n. 呼吁；吸引力"],["appeal to sb.","phr.","吸引某人"],["appeal to sb. to do","phr.","呼吁某人做某事"],["celebrity","n.","名人"],["psychology","n.","心理学"],["phenomenon","n.","现象"],["unconscious","adj.","无意识的"],["illustrate","v.","阐明；解释"],["taste","v.&n.","品尝；味道"],["integrate","v.","整合；融入"],["sustainability","n.","可持续性"],["compassion","n.","同情心"],["fragility","n.","脆弱性"],["prior","adj.","先前的；在前的"],["priority","n.","优先事项；优先权"],["appealing","adj.","有吸引力的"],["initiative","n.","倡议；主动性"]]
+  },
   {
     id: "sentences-unit2",
     title: "Unit 2 句子",

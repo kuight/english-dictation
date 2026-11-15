@@ -695,7 +695,9 @@ async function init() {
                     '本地文件模式：双击「网页版-打开.cmd」先生成 lists\\all.js。';
     return;
   }
-  rebuildSetOptions(listById('unit2') ? 'unit2' : LISTS[0].id);
+  // 默认词库：优先 ?list=<id>（总入口深链用），否则取 LISTS[0]（lists 里排第一的那个）
+  const wantList = (new URLSearchParams(location.search)).get('list');
+  rebuildSetOptions(wantList && listById(wantList) ? wantList : LISTS[0].id);
   switchList($('#set').value);
   fillVoices();
   $('#exportnote').textContent = API
