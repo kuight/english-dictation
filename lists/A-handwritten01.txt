@@ -1,4 +1,4 @@
-#@title: 手写新词 01
+#@title: 手写新词 01（第一页）
 #@type: word
 #@count: 12
 #@repeat: 3

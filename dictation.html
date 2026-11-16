@@ -708,7 +708,8 @@ async function init() {
   }
   // 默认词库：优先 ?list=<id>（总入口深链用），否则取 LISTS[0]（lists 里排第一的那个）
   const wantList = (new URLSearchParams(location.search)).get('list');
-  rebuildSetOptions(wantList && listById(wantList) ? wantList : LISTS[0].id);
+  const def = LISTS.find(function (l) { return l.default; });
+  rebuildSetOptions(wantList && listById(wantList) ? wantList : (def ? def.id : LISTS[0].id));
   switchList($('#set').value);
   fillVoices();
   $('#exportnote').textContent = API

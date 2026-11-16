@@ -56,6 +56,7 @@ function Read-ListFile {
         Count  = if ($meta.ContainsKey('count'))  { [int]$meta['count'] }  else { if ($type -eq 'sentence') { 5 } else { 10 } }
         Repeat = if ($meta.ContainsKey('repeat')) { [int]$meta['repeat'] } else { if ($type -eq 'sentence') { 2 } else { 3 } }
         Gap    = if ($meta.ContainsKey('gap'))    { [int]$meta['gap'] }    else { if ($type -eq 'sentence') { 2500 } else { 1500 } }
+        Default = if ($meta.ContainsKey('default') -and $meta['default'].Trim() -ne '0') { $true } else { $false }
         Items  = $items
     }
 }
@@ -83,6 +84,7 @@ for ($i = 0; $i -lt $lists.Count; $i++) {
     [void]$sb.AppendLine('    title: "' + (ConvertTo-JsString $l.Title) + '",')
     [void]$sb.AppendLine('    type: "' + (ConvertTo-JsString $l.Type) + '",')
     [void]$sb.AppendLine('    count: ' + $l.Count + ', repeat: ' + $l.Repeat + ', gap: ' + $l.Gap + ',')
+    if ($l.Default) { [void]$sb.AppendLine('    default: true,') }
     [void]$sb.Append('    items: [')
     $rows = @()
     foreach ($it in $l.Items) {

@@ -1,0 +1,50 @@
+#@title: 手写新词 02
+#@type: word
+#@count: 12
+#@repeat: 3
+#@gap: 1500
+#@default: 1
+#
+# 来源：2026-10 手写笔记 第二页（学生自己的词表，逐条录入）
+# 修正：手写里的 3 处按标准用法改过（motion 的词性义项、on demand 的词性、celebrate 的释义）
+#
+boundary|n.|界限；边界
+be mistaken for|phr.|被误认为
+stardom|n.|明星地位；明星身份
+distribute|v.|分布；分配
+capitalize on|phr.|充分利用
+draw on|phr.|利用；动用（= employ）
+depression|n.|沮丧；抑郁
+accuracy|n.|精确度
+diagnosis|n.|诊断
+be diagnosed with|phr.|被诊断出（患……）
+simplify|v.|简化
+simple|adj.|简单的
+translate / transform / shift / turn / switch into|phr.|变成；转变为
+unease|n.|不安
+motion|v.&n.|v.（用手势）示意　n. 提议；动作
+prejudice|n.|偏见
+resort|n.|旅游胜地；手段
+passive|adj.|消极的；被动的
+modest|adj.|谦虚的；适度的
+financial|adj.|财政的；金融的
+bottom-up|adj.|自下而上的
+on demand|adv.|一经要求；按需
+distinguish|v.|区分
+shallow|adj.|浅的；肤浅的
+casual|adj.|随意的；非正式的
+integrity|n.|诚实；正直
+keep pace with|phr.|跟上
+reach out to|phr.|主动联系（某人）
+lose contact with|phr.|与……失去联系
+give back to|phr.|回馈；回报
+temporary|adj.|短暂的；临时的
+comment|n.&v.|评论
+possession|n.|拥有
+possessions|n.|财产；所有物
+relative|n.&adj.|n. 亲戚　adj. 相对的
+celebrate|v.|庆祝；颂扬
+be celebrated for|phr.|因……而闻名
+spirit|n.|精神
+spiritual|adj.|精神的
+be representative of|phr.|代表；象征
