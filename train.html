@@ -325,16 +325,35 @@ function senseOf(w) { return w.s[(Math.random() * w.s.length) | 0] || w.s[0] || 
  * 2) 再找同词性、同义项段数、长度相近的外部词
  * 3) 实在不够才放宽，但绝不允许"更"配"火炉"这种一眼假的组合
  */
-function pickDistractors(word, rightGloss, rightPos, n = 2) {
+// 释义"太像"判定：去掉标点后按双字切 gram，共享超过 1/3 就算同义
+// （"若干，一些" vs "一些，若干；有些；某一" → 共享「若干」「一些」→ 判为太像，不能当干扰项）
+const glossKey = (s) => String(s || "").replace(/[；;，,。、/（）()\s·．.]+/g, "");
+function glossGrams(s) {
+  const t = glossKey(s), out = new Set();
+  for (let i = 0; i < t.length - 1; i++) out.add(t.slice(i, i + 2));
+  return out;
+}
+function tooSimilar(a, b) {
+  const A = glossKey(a), B = glossKey(b);
+  if (!A || !B) return A === B;
+  if (A === B || A.includes(B) || B.includes(A)) return true;
+  const ga = glossGrams(a), gb = glossGrams(b);
+  if (!ga.size || !gb.size) return false;
+  let hit = 0;
+  for (const g of ga) if (gb.has(g)) hit++;
+  return hit / Math.min(ga.size, gb.size) > 0.34;
+}
+
+function pickDistractors(word, rightGloss, rightPos, n = 2, strict = true) {
   const segs = rightGloss.split(/[；;]/).length;
   const L = rightGloss.length || 1;
   const out = [], seen = new Set([rightGloss]);
   const push = (g) => { if (g && !seen.has(g) && out.length < n) { seen.add(g); out.push(g); } };
 
   // ① 同一词的其他义项，最多一个（多了会出现"多项都对"）
-  const own = word.s.filter(([p, g]) => g !== rightGloss);
+  const own = word.s.filter(([p, g]) => g !== rightGloss && !tooSimilar(g, rightGloss));
   const ownPick = own.find(([p]) => p === rightPos) || own[0];
-  if (ownPick) push(ownPick[1]);
+  if (ownPick && !strict) push(ownPick[1]);        // 同词近义义项一律不做干扰项
 
   // ② 逐级放宽，但永远优先"同词性 + 同义项结构 + 长度相近"
   const rules = [
@@ -352,7 +371,44 @@ function pickDistractors(word, rightGloss, rightPos, n = 2) {
       for (const [p, g] of w.s) {
         if (!g || seen.has(g)) continue;
         if (g.includes(rightGloss) || rightGloss.includes(g)) continue;
+        if (strict && (tooSimilar(g, rightGloss) || out.some((x) => tooSimilar(g, x)))) continue;
         if (ok(p, g, g.split(/[；;]/).length, g.length / L)) push(g);
+        if (out.length >= n) break;
+      }
+    }
+  }
+  // ④ 尽量让首字各不相同（避免「每人」「每件事」这种看起来像一组的干扰项）
+  if (strict && out.length === n) {
+    const head = (g) => glossKey(g)[0] || "";
+    for (let i = 0; i < out.length; i++) {
+      const dupHead = out.filter((g, j) => j !== i && head(g) === head(out[i])).length > 0
+        || head(out[i]) === head(rightGloss);
+      if (!dupHead) continue;
+      for (let t = 0; t < 3000; t++) {
+        const w = STUDY[(Math.random() * STUDY.length) | 0];
+        if (!w || w.i === word.i) continue;
+        for (const [, gg] of w.s) {
+          if (!gg || seen.has(gg)) continue;
+          if (head(gg) === head(rightGloss)) continue;
+          if (tooSimilar(gg, rightGloss)) continue;
+          if (out.some((x, j) => j !== i && tooSimilar(gg, x))) continue;
+          if (out.some((x, j) => j !== i && head(x) === head(gg))) continue;
+          out[i] = gg; seen.add(gg); t = 9999; break;
+        }
+      }
+    }
+  }
+
+  if (out.length < n) {
+    // 兜底：只要求"不与答案等价/互相等价"
+    for (let i = 0; i < 20000 && out.length < n; i++) {
+      const w = STUDY[(Math.random() * STUDY.length) | 0];
+      if (!w || w.i === word.i) continue;
+      for (const [, g] of w.s) {
+        if (!g || seen.has(g)) continue;
+        if (glossKey(g) === glossKey(rightGloss)) continue;
+        if (out.some((x) => glossKey(x) === glossKey(g))) continue;
+        push(g);
         if (out.length >= n) break;
       }
     }
@@ -789,8 +845,22 @@ if (!BANK.length) {
 
 /* ============ 演示（?demo=choice4 之类，给截图和自查用） ============ */
 if (location.search.includes("demo=")) {
-  const want = (location.search.match(/demo=(\w+)/) || [])[1];
-  const pick = want === "write" ? (STUDY.find(w => w.wr && w.e) || STUDY.find(w => w.wr))
+  const want = (location.search.match(/demo=([\w:]+)/) || [])[1] || "";
+
+  // demo=verify:some → 直接出这个词的 L0 三选一验证（回归看干扰项是否可区分）
+  const isVerify = want.startsWith("verify:");
+  if (isVerify) {
+    const w0 = STUDY.find((w) => w.w === want.slice(7));
+    if (w0) {
+      delete S.cards[w0.i];
+      Q = [{ id: w0.i, kind: "prompt" }]; idx = 0;
+      render(); startVerify();
+    }
+  }
+  // demo=word:some → 指定词（回归看某个具体词的干扰项）
+  const byName = want.startsWith("word:") ? STUDY.find(w => w.w === want.slice(5)) : null;
+  const pick = isVerify ? null : byName ? byName
+    : want === "write" ? (STUDY.find(w => w.wr && w.e) || STUDY.find(w => w.wr))
     : want === "choice4" ? (STUDY.find(w => w.e && w.s.length > 1) || STUDY.find(w => w.e))
     : STUDY.find(w => w.s.length > 2);
   if (pick) {
@@ -906,6 +976,30 @@ if (location.search.includes("smoke=1")) {
     if (!pending) throw new Error("L2 没起计时器");
     next();                                   // 直接切题（旧代码这里会漏 stopTimer）
     if (pending) throw new Error("切题后计时器还在跑（泄漏）");
+  });
+  step("干扰项不与答案同义（some 那种情况）", () => {
+    let checked = 0;
+    const probe = (w) => {
+      if (!w || !w.s || !w.s.length) return;
+      const [pos, gloss] = w.s[0];
+      for (const n of [2, 3]) {
+        const ds = pickDistractors(w, gloss, pos, n);
+        if (ds.length < n) throw new Error(`${w.w}: 干扰项只有 ${ds.length}/${n}`);
+        for (const d of ds) {
+          if (tooSimilar(d, gloss)) throw new Error(`${w.w}: 干扰项与答案同义「${d}」≈「${gloss}」`);
+        }
+        for (let i = 0; i < ds.length; i++) {
+          for (let j = i + 1; j < ds.length; j++) {
+            if (tooSimilar(ds[i], ds[j])) throw new Error(`${w.w}: 两个干扰项互相同义「${ds[i]}」≈「${ds[j]}」`);
+          }
+        }
+        checked++;
+      }
+    };
+    const some = STUDY.find((w) => w.w === "some");
+    if (some) probe(some);                       // 回归：就是这个词出的问题
+    const step0 = Math.max(1, Math.floor(STUDY.length / 120));
+    for (let i = 0; i < STUDY.length && checked < 240; i += step0) probe(STUDY[i]);
   });
   step("TTS 可用", () => {
     if (typeof speechSynthesis === "undefined") throw new Error("no speechSynthesis");
