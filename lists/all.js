@@ -1,6 +1,6 @@
 // 本文件由 build-lists.ps1 自动生成，请不要手改。
 // 源数据在 lists\*.txt，改完双击「网页版-打开.cmd」或「工具-刷新网页词库.cmd」重新生成。
-// 生成时间：2026-11-16 23:25:14
+// 生成时间：2026-12-11 13:37:46
 window.VOCAB_LISTS = [
   {
     id: "A-handwritten01",
@@ -16,6 +16,13 @@ window.VOCAB_LISTS = [
     count: 12, repeat: 3, gap: 1500,
     default: true,
     items: [["boundary","n.","界限；边界"],["be mistaken for","phr.","被误认为"],["stardom","n.","明星地位；明星身份"],["distribute","v.","分布；分配"],["capitalize on","phr.","充分利用"],["draw on","phr.","利用；动用（= employ）"],["depression","n.","沮丧；抑郁"],["accuracy","n.","精确度"],["diagnosis","n.","诊断"],["be diagnosed with","phr.","被诊断出（患……）"],["simplify","v.","简化"],["simple","adj.","简单的"],["translate / transform / shift / turn / switch into","phr.","变成；转变为"],["unease","n.","不安"],["motion","v.&n.","v.（用手势）示意　n. 提议；动作"],["prejudice","n.","偏见"],["resort","n.","旅游胜地；手段"],["passive","adj.","消极的；被动的"],["modest","adj.","谦虚的；适度的"],["financial","adj.","财政的；金融的"],["bottom-up","adj.","自下而上的"],["on demand","adv.","一经要求；按需"],["distinguish","v.","区分"],["shallow","adj.","浅的；肤浅的"],["casual","adj.","随意的；非正式的"],["integrity","n.","诚实；正直"],["keep pace with","phr.","跟上"],["reach out to","phr.","主动联系（某人）"],["lose contact with","phr.","与……失去联系"],["give back to","phr.","回馈；回报"],["temporary","adj.","短暂的；临时的"],["comment","n.&v.","评论"],["possession","n.","拥有"],["possessions","n.","财产；所有物"],["relative","n.&adj.","n. 亲戚　adj. 相对的"],["celebrate","v.","庆祝；颂扬"],["be celebrated for","phr.","因……而闻名"],["spirit","n.","精神"],["spiritual","adj.","精神的"],["be representative of","phr.","代表；象征"]]
+  },
+  {
+    id: "A-handwritten03",
+    title: "手写新词 03",
+    type: "word",
+    count: 10, repeat: 3, gap: 1500,
+    items: [["treasure","n.&v.","n. 财宝　v. 珍视"],["burn out","phr.","耗尽精力；烧坏"],["be worn out","phr.","筋疲力尽的（形容词性）"],["guilt","n.","愧疚；罪责"],["guilty","adj.","内疚的；有罪的"],["quit","v.","停止；放弃；辞职"],["clinic","n.","诊所"],["acknowledge","v.","承认；致谢"],["humanity","n.","人性；人类"],["humanities","n.","人文学科"],["attend to","phr.","照料；处理"],["competence","n.","能力；胜任"],["competent","adj.","有能力的；胜任的"],["humble","adj.","谦虚的；卑微的"],["modest","adj.","谦虚的；适度的"],["component","n.","组成部分；部件"],["mercy","n.","仁慈；宽恕"],["merciful","adj.","仁慈的"],["put the blame on","phr.","把责任归咎于（某人）"],["procedure","n.","步骤；程序；手术"],["increasingly","adv.","日益；越来越"],["academic","adj.&n.","adj. 学术的；学业的　n. 学者；大学教师"],["scholar","n.","学者"],["devoted","adj.","忠诚的；挚爱的"],["dull","adj.","迟钝的；乏味的；阴沉的"],["adorable","adj.","可爱的"],["stretch out","phr.","伸展；伸开"],["pass out","phr.","昏过去；晕倒"],["faint","v.","晕倒"],["priority","n.","优先事项；优先权"]]
   },
   {
     id: "sentences-unit2",

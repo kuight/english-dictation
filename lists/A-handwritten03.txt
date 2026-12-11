@@ -1,0 +1,39 @@
+#@title: 手写新词 03
+#@type: word
+#@count: 10
+#@repeat: 3
+#@gap: 1500
+#
+# 来源：2026-10 手写笔记 第三页（22 条主词 + 派生/近义词）
+# 修正：手写里 3 处按标准用法改过（burn out 的词性、tend to 的搭配、academic 作名词的义项）
+#
+treasure|n.&v.|n. 财宝　v. 珍视
+burn out|phr.|耗尽精力；烧坏
+be worn out|phr.|筋疲力尽的（形容词性）
+guilt|n.|愧疚；罪责
+guilty|adj.|内疚的；有罪的
+quit|v.|停止；放弃；辞职
+clinic|n.|诊所
+acknowledge|v.|承认；致谢
+humanity|n.|人性；人类
+humanities|n.|人文学科
+attend to|phr.|照料；处理
+competence|n.|能力；胜任
+competent|adj.|有能力的；胜任的
+humble|adj.|谦虚的；卑微的
+modest|adj.|谦虚的；适度的
+component|n.|组成部分；部件
+mercy|n.|仁慈；宽恕
+merciful|adj.|仁慈的
+put the blame on|phr.|把责任归咎于（某人）
+procedure|n.|步骤；程序；手术
+increasingly|adv.|日益；越来越
+academic|adj.&n.|adj. 学术的；学业的　n. 学者；大学教师
+scholar|n.|学者
+devoted|adj.|忠诚的；挚爱的
+dull|adj.|迟钝的；乏味的；阴沉的
+adorable|adj.|可爱的
+stretch out|phr.|伸展；伸开
+pass out|phr.|昏过去；晕倒
+faint|v.|晕倒
+priority|n.|优先事项；优先权
